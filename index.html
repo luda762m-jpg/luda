@@ -179,7 +179,7 @@
     // Применяем оформление только к настольной версии встроенного кейса.
     const style = page.createElement('style');
     style.textContent = `
-      .chat__text { text-wrap: wrap; }
+      .chat__text { text-wrap: wrap; line-height: 1.15; }
       @media (prefers-reduced-motion: no-preference) {
         .gallery .flip { transition: transform 1.2s cubic-bezier(.45, 0, .55, 1); }
       }
