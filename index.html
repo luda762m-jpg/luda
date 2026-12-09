@@ -181,7 +181,10 @@
     style.textContent = `
       .chat__text { text-wrap: wrap; line-height: 1.15; }
       .chat__desktop-break { display: none; }
-      .chat { width: 100%; }
+      .chat { position: relative; z-index: 1; width: 100%; }
+      .gallery .stage { overflow: visible; }
+      /* При прокрутке курсор над слайдом не наклоняет изображение. */
+      .gallery .tilt { transform: none !important; }
       .chat > li { position: relative; }
       .chat__typing-preview {
         position: absolute;
