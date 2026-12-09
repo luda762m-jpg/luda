@@ -21,7 +21,7 @@ const gsap = window.gsap;
 if (section && canvas && gsap) {
   let booted = false;
   const boot = () => { if (booted) return; booted = true; io.disconnect(); init(); };
-  const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) boot(); }, { rootMargin: '150% 0px' });
+  const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) boot(); }, { rootMargin: '40% 0px' });
   io.observe(section);
   if (window.afterHero) window.afterHero(boot); else boot();
   ['wheel', 'touchmove', 'keydown', 'click'].forEach((ev) => window.addEventListener(ev, boot, { once: true, passive: true }));   // человек начал листать — готовим сразу, чтобы закрепление блока не сдвинуло страницу позже

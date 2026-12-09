@@ -322,7 +322,7 @@ function init() {
   };
 
   gsap.set(steps, { autoAlpha: 0 });
-  new IntersectionObserver((en) => { if (en[0].isIntersecting) setup(); }, { rootMargin: '250% 0px' }).observe(sec);
+  new IntersectionObserver((en) => { if (en[0].isIntersecting) setup(); }, { rootMargin: '50% 0px' }).observe(sec);
   /* лента загружается заранее — в первую свободную минуту после загрузки сайта, чтобы к последней странице всё было готово */
   const early = () => idle(setup);
   const kick = () => (window.afterHero ? window.afterHero(early) : setTimeout(early, 1500));
