@@ -46,6 +46,7 @@
   <ul class="site-menu__list">
     <li><a href="#top">Главная</a></li>
     <li><a href="#about">Обо мне</a></li>
+    <li><a href="#portfolio-case">Кейс сайта фотографа</a></li>
     <li><a href="#works">Работы</a></li>
     <li><a href="#approach">Мой подход</a></li>
     <li><a href="#story">Мой путь</a></li>
@@ -161,6 +162,29 @@
 
 <!-- Третий блок: кольцо из плашек с работами — сайты, карточки, баннеры.
      Эффект: Round Carousel (Originkit), переписан без React -->
+<section id="portfolio-case" aria-label="Кейс сайта фотографа">
+  <iframe src="portfolio-carousel.html" title="Кейс сайта фотографа" style="display:block;width:100%;height:clamp(36rem,85svh,60rem);border:0"></iframe>
+</section>
+<script>
+  // Подстраиваем высоту кейса под содержимое, чтобы прокрутка оставалась общей.
+  const caseFrame = document.querySelector('#portfolio-case iframe');
+  let caseFrameObserver;
+  function fitCaseFrame() {
+    caseFrameObserver?.disconnect();
+    const page = caseFrame.contentDocument;
+    if (!page?.body) return;
+    const resize = () => {
+      const height = Math.ceil(page.body.getBoundingClientRect().height);
+      if (height > 0) caseFrame.style.height = height + 'px';
+    };
+    caseFrameObserver = new ResizeObserver(resize);
+    caseFrameObserver.observe(page.body);
+    resize();
+  }
+  caseFrame.addEventListener('load', fitCaseFrame);
+  if (caseFrame.contentDocument?.readyState === 'complete') fitCaseFrame();
+</script>
+
 <section class="works" id="works" aria-labelledby="works-title">
   <div class="works__frame">
   <h2 class="works__title" id="works-title"><span class="cap">Д</span>изайн,<br>который продаёт</h2>
