@@ -228,8 +228,8 @@
         .chat__text { border-radius: 40px; background: #CFC0B1; color: #121f22; }
         .chat .reply .chat__text { background: #873D19; color: var(--text); }
         .portfolio__summary .stats {
-          justify-content: space-between;
-          gap: clamp(1rem, .5rem + 1.65vw, 2.75rem);
+          justify-content: flex-start;
+          gap: clamp(1.25rem, .65rem + 1.4vw, 2.5rem);
         }
         .stats dt, .stats__label, .stats small { color: var(--text); }
         .portfolio__summary .portfolio__portrait {
@@ -238,7 +238,7 @@
           margin-block-end: calc(-1 * var(--case-bottom));
         }
         .portfolio__summary .portfolio__portrait-image {
-          object-position: right bottom;
+          object-position: right top;
         }
         .gallery { width: min(100%, 38rem); }
       }
