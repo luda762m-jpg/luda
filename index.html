@@ -181,6 +181,27 @@
     style.textContent = `
       .chat__text { text-wrap: wrap; line-height: 1.15; }
       .chat__desktop-break { display: none; }
+      .chat { width: 100%; }
+      .chat > li { position: relative; }
+      .chat__typing-preview {
+        position: absolute;
+        inset-inline-start: 0;
+        inset-block-start: 0;
+        display: flex;
+        align-items: center;
+        gap: .3rem;
+        padding: .65rem .85rem;
+        border-radius: 40px;
+        background: #CFC0B1;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .chat__typing-preview i {
+        inline-size: .35rem;
+        block-size: .35rem;
+        border-radius: 50%;
+        background: #121f22;
+      }
       @media (prefers-reduced-motion: no-preference) {
         .gallery .flip { transition: transform 1.2s cubic-bezier(.45, 0, .55, 1); }
       }
@@ -219,7 +240,6 @@
       }
     `;
     page.head.append(style);
-    const flip = page.querySelector('.gallery .flip');
     const messages = [...page.querySelectorAll('.chat > li')];
     const chat = page.querySelector('.chat');
     const bubbles = [...chat.querySelectorAll('.chat__text')];
@@ -263,33 +283,53 @@
     page.fonts.ready.then(fitBubbles);
 
     const motionPreference = caseFrame.contentWindow.matchMedia('(prefers-reduced-motion: reduce)');
-    const animations = new Map();
-
-    function replayChat() {
-      if (motionPreference.matches) return;
+    if (!motionPreference.matches && messages.length) {
+      // Сохраняем место для реплик, чтобы карусель не сдвигалась во время разговора.
+      const animations = [];
+      const typingIndicators = [];
+      const revealAt = [950, 2100, 3850, 5100];
       messages.forEach((message, index) => {
-        animations.get(message)?.cancel();
         caseFrame.contentWindow.gsap?.killTweensOf(message);
         message.style.removeProperty('opacity');
         message.style.removeProperty('transform');
-        animations.set(message, message.animate([
-          { opacity: 1, transform: 'translateY(0)' },
-          { opacity: 0, transform: 'translateY(4px)', offset: .36 },
-          { opacity: 1, transform: 'translateY(0)' },
-        ], { duration: 1450, delay: index * 120, easing: 'ease-in-out', fill: 'backwards' }));
+        for (const element of message.children) {
+          animations.push(element.animate([
+            { opacity: 0, transform: 'translateY(12px)' },
+            { opacity: 1, transform: 'translateY(0)' },
+          ], { duration: 720, delay: revealAt[index], easing: 'cubic-bezier(.2,.7,.25,1)', fill: 'backwards' }));
+        }
+        if (message.classList.contains('reply')) return;
+        const typing = page.createElement('span');
+        typing.className = 'chat__typing-preview';
+        typing.setAttribute('aria-hidden', 'true');
+        typing.append(page.createElement('i'), page.createElement('i'), page.createElement('i'));
+        message.append(typing);
+        typingIndicators.push(typing);
+        const delay = revealAt[index] - 700;
+        animations.push(typing.animate([
+          { opacity: 0 }, { opacity: 1, offset: .19 },
+          { opacity: 1, offset: .8 }, { opacity: 0 },
+        ], { delay, duration: 700, easing: 'ease-in-out' }));
+        [...typing.children].forEach((dot, dotIndex) => {
+          animations.push(dot.animate([
+            { transform: 'translateY(0)', opacity: .4 },
+            { transform: 'translateY(-3px)', opacity: 1 },
+            { transform: 'translateY(0)', opacity: .4 },
+          ], { delay: delay + dotIndex * 100, duration: 480, easing: 'ease-in-out' }));
+        });
       });
-    }
-
-    // Запускаем переписку в том же кадре, в котором карусель меняет слайд.
-    if (flip) {
-      let rotation = flip.style.transform;
-      new MutationObserver(() => {
-        if (rotation === flip.style.transform) return;
-        rotation = flip.style.transform;
-        replayChat();
-      }).observe(flip, { attributes: true, attributeFilter: ['style'] });
+      animations.forEach(animation => animation.pause());
+      const chatObserver = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        chatObserver.disconnect();
+        animations.forEach(animation => animation.play());
+      }, { threshold: .35 });
+      chatObserver.observe(messages[0]);
       motionPreference.addEventListener('change', () => {
-        if (motionPreference.matches) animations.forEach(animation => animation.cancel());
+        if (!motionPreference.matches) return;
+        chatObserver.disconnect();
+        animations.forEach(animation => animation.cancel());
+        typingIndicators.forEach(indicator => indicator.remove());
       });
     }
     const desktop = caseFrame.contentWindow.matchMedia('(min-width: 64rem)');
