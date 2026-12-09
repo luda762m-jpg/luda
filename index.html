@@ -180,6 +180,7 @@
     const style = page.createElement('style');
     style.textContent = `
       .chat__text { text-wrap: wrap; line-height: 1.15; }
+      .chat__desktop-break { display: none; }
       @media (prefers-reduced-motion: no-preference) {
         .gallery .flip { transition: transform 1.2s cubic-bezier(.45, 0, .55, 1); }
       }
@@ -197,6 +198,8 @@
         .project { padding-top: 0; }
         .identity h1 { font-size: clamp(1.875rem, .95rem + 2.3vw, 3.75rem); }
         .tags li { color: var(--text); background: #22373a; }
+        .chat li, .chat .reply { max-width: 100%; }
+        .chat__desktop-break { display: initial; }
         .chat__text { border-radius: 40px; background: #CFC0B1; color: #121f22; }
         .chat .reply .chat__text { background: #873D19; color: var(--text); }
         .portfolio__summary .stats {
@@ -220,6 +223,22 @@
     const messages = [...page.querySelectorAll('.chat > li')];
     const chat = page.querySelector('.chat');
     const bubbles = [...chat.querySelectorAll('.chat__text')];
+    // На широком экране переносим строки по смыслу, на узком оставляем обычный перенос.
+    const lineBreaks = [['воплотить', 'пожелания,'], [], ['полностью'], ['Рада,']];
+    bubbles.forEach((bubble, index) => {
+      const parts = [];
+      let remaining = bubble.textContent;
+      for (const phrase of lineBreaks[index] ?? []) {
+        const end = remaining.indexOf(phrase) + phrase.length;
+        if (end < phrase.length) continue;
+        parts.push(remaining.slice(0, end) + ' ');
+        const lineBreak = page.createElement('br');
+        lineBreak.className = 'chat__desktop-break';
+        parts.push(lineBreak);
+        remaining = remaining.slice(end).trimStart();
+      }
+      if (parts.length) bubble.replaceChildren(...parts, remaining);
+    });
     let chatWidth;
     function fitBubbles() {
       // Ширина плашки следует за самой длинной строкой с учётом внутренних полей.
