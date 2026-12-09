@@ -179,6 +179,7 @@
     // Применяем оформление только к настольной версии встроенного кейса.
     const style = page.createElement('style');
     style.textContent = `
+      .chat__text { text-wrap: wrap; }
       @media (prefers-reduced-motion: no-preference) {
         .gallery .flip { transition: transform 1.2s cubic-bezier(.45, 0, .55, 1); }
       }
@@ -198,7 +199,6 @@
         .tags li { color: var(--text); background: #22373a; }
         .chat__text { border-radius: 40px; background: #CFC0B1; color: #121f22; }
         .chat .reply .chat__text { background: #873D19; color: var(--text); }
-        .chat .reply:last-child .chat__text { max-width: 44ch; text-wrap: pretty; }
         .portfolio__summary .stats {
           justify-content: space-between;
           gap: clamp(1rem, .5rem + 1.65vw, 2.75rem);
@@ -218,6 +218,31 @@
     page.head.append(style);
     const flip = page.querySelector('.gallery .flip');
     const messages = [...page.querySelectorAll('.chat > li')];
+    const chat = page.querySelector('.chat');
+    const bubbles = [...chat.querySelectorAll('.chat__text')];
+    let chatWidth;
+    function fitBubbles() {
+      // Ширина плашки следует за самой длинной строкой с учётом внутренних полей.
+      for (const bubble of bubbles) bubble.style.inlineSize = '';
+      for (const bubble of bubbles) {
+        const range = page.createRange();
+        range.selectNodeContents(bubble);
+        const lines = [...range.getClientRects()];
+        if (!lines.length) continue;
+        const styles = caseFrame.contentWindow.getComputedStyle(bubble);
+        const padding = parseFloat(styles.paddingInlineStart) + parseFloat(styles.paddingInlineEnd);
+        const textWidth = Math.max(...lines.map(line => line.width));
+        bubble.style.inlineSize = Math.ceil(textWidth + padding + 1) + 'px';
+      }
+    }
+    const bubbleObserver = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width === chatWidth) return;
+      chatWidth = entry.contentRect.width;
+      fitBubbles();
+    });
+    bubbleObserver.observe(chat);
+    page.fonts.ready.then(fitBubbles);
+
     const motionPreference = caseFrame.contentWindow.matchMedia('(prefers-reduced-motion: reduce)');
     const animations = new Map();
 
