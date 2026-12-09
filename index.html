@@ -173,12 +173,48 @@
     caseFrameObserver?.disconnect();
     const page = caseFrame.contentDocument;
     if (!page?.body) return;
+    const portfolio = page.querySelector('.portfolio');
+    if (!portfolio) return;
+
+    // Применяем оформление только к настольной версии встроенного кейса.
+    const style = page.createElement('style');
+    style.textContent = `
+      @media (min-width: 64rem) {
+        :root { --bg: #121f22; --text: #E8DCC8; --light: #C8BDAB; }
+        body { min-height: 0; }
+        .portfolio {
+          padding: clamp(5rem, 3.75rem + 2.2vw, 7rem)
+            clamp(1.25rem, 3.125vw, 5rem)
+            clamp(1.25rem, .75rem + 1.15vw, 2.5rem);
+          grid-template-rows: auto 1fr;
+          row-gap: clamp(.85rem, .45rem + .65vw, 1.5rem);
+        }
+        .project { padding-top: 0; }
+        .identity h1 { font-size: clamp(1.875rem, .95rem + 2.3vw, 3.75rem); }
+        .tags li { color: var(--text); background: #22373a; }
+        .chat__text { background: var(--light); color: #121f22; }
+        .chat .reply .chat__text { background: #22373a; color: var(--text); }
+        .portfolio__summary .stats {
+          justify-content: start;
+          gap: clamp(1rem, .5rem + 1.65vw, 2.75rem);
+        }
+        .stats dt, .stats__label, .stats small { color: var(--text); }
+        .portfolio__summary .portfolio__portrait-image {
+          object-position: right top;
+        }
+        .gallery { width: min(100%, 38rem); }
+      }
+    `;
+    page.head.append(style);
+    const desktop = caseFrame.contentWindow.matchMedia('(min-width: 64rem)');
     const resize = () => {
-      const height = Math.ceil(page.body.getBoundingClientRect().height);
+      const measured = desktop.matches ? portfolio : page.body;
+      const height = Math.ceil(measured.getBoundingClientRect().height);
       if (height > 0) caseFrame.style.height = height + 'px';
     };
     caseFrameObserver = new ResizeObserver(resize);
     caseFrameObserver.observe(page.body);
+    caseFrameObserver.observe(portfolio);
     resize();
   }
   caseFrame.addEventListener('load', fitCaseFrame);
