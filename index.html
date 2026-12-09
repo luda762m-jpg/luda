@@ -226,7 +226,8 @@
         .identity h1 { font-size: clamp(1.875rem, .95rem + 2.3vw, 3.75rem); }
         .identity, .portfolio__summary {
           position: relative;
-          top: calc(-1 * clamp(1rem, 2.2vw, 3rem));
+          --case-lift: clamp(1rem, 2.2vw, 3rem);
+          top: calc(-1 * var(--case-lift));
         }
         .tags li { color: var(--text); background: #22373a; }
         .chat li, .chat .reply { max-width: 100%; }
@@ -245,7 +246,8 @@
           margin-block-end: calc(-1 * var(--case-bottom));
         }
         .portfolio__summary .portfolio__portrait-image {
-          object-position: right top;
+          object-position: right bottom;
+          transform: translateY(var(--case-lift));
         }
         .gallery { width: min(100%, 34rem, var(--case-slide-width, 34rem)); margin-inline: auto; }
       }
