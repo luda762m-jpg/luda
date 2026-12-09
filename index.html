@@ -183,9 +183,10 @@
         :root { --bg: #121f22; --text: #E8DCC8; --light: #C8BDAB; }
         body { min-height: 0; }
         .portfolio {
+          --case-edge: clamp(1.25rem, 3.125vw, 5rem);
+          --case-bottom: clamp(1.25rem, .75rem + 1.15vw, 2.5rem);
           padding: clamp(5rem, 2.75rem + 3.75vw, 9.5rem)
-            clamp(1.25rem, 3.125vw, 5rem)
-            clamp(1.25rem, .75rem + 1.15vw, 2.5rem);
+            var(--case-edge) var(--case-bottom);
           grid-template-rows: auto 1fr;
           row-gap: clamp(.85rem, .45rem + .65vw, 1.5rem);
         }
@@ -195,12 +196,17 @@
         .chat__text { background: var(--light); color: #121f22; }
         .chat .reply .chat__text { background: #22373a; color: var(--text); }
         .portfolio__summary .stats {
-          justify-content: start;
+          justify-content: space-between;
           gap: clamp(1rem, .5rem + 1.65vw, 2.75rem);
         }
         .stats dt, .stats__label, .stats small { color: var(--text); }
+        .portfolio__summary .portfolio__portrait {
+          width: auto;
+          margin-inline-end: calc(-1 * var(--case-edge));
+          margin-block-end: calc(-1 * var(--case-bottom));
+        }
         .portfolio__summary .portfolio__portrait-image {
-          object-position: right top;
+          object-position: right bottom;
         }
         .gallery { width: min(100%, 38rem); }
       }
