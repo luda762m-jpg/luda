@@ -178,7 +178,22 @@
 
     // Применяем оформление только к настольной версии встроенного кейса.
     const style = page.createElement('style');
+    const chatFont = page.createElement('link');
+    chatFont.rel = 'stylesheet';
+    chatFont.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400&display=swap';
+    page.head.append(chatFont);
     style.textContent = `
+      .chat__text {
+        font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: clamp(1.0625rem, .5rem + .73vw, 1.375rem);
+        font-weight: 400;
+        line-height: 1.32;
+        letter-spacing: normal;
+        -webkit-font-smoothing: antialiased;
+        background: #CFC0B1;
+        color: #000;
+      }
+      .chat .reply .chat__text { background: #873D19; color: #E8E8E8; }
       @media (min-width: 64rem) {
         :root { --bg: #121f22; --text: #E8DCC8; --light: #C8BDAB; }
         body { min-height: 0; }
@@ -193,8 +208,6 @@
         .project { padding-top: 0; }
         .identity h1 { font-size: clamp(1.875rem, .95rem + 2.3vw, 3.75rem); }
         .tags li { color: var(--text); background: #22373a; }
-        .chat__text { background: var(--light); color: #121f22; }
-        .chat .reply .chat__text { background: #22373a; color: var(--text); }
         .portfolio__summary .stats {
           justify-content: space-between;
           gap: clamp(1rem, .5rem + 1.65vw, 2.75rem);
@@ -225,10 +238,9 @@
         message.style.removeProperty('opacity');
         message.style.removeProperty('transform');
         animations.set(message, message.animate([
-          { opacity: 0, transform: 'translateY(10px) scale(.85)' },
-          { opacity: 1, transform: 'translateY(-2px) scale(1.015)', offset: .78 },
-          { opacity: 1, transform: 'translateY(0) scale(1)' },
-        ], { duration: 510, delay: index * 150, easing: 'cubic-bezier(.2,.7,.25,1)', fill: 'backwards' }));
+          { opacity: 0, transform: 'translateY(16px)' },
+          { opacity: 1, transform: 'translateY(0)' },
+        ], { duration: 800, delay: 100 + index * 150, easing: 'cubic-bezier(.3333,1,.6667,1)', fill: 'backwards' }));
       });
     }
 
