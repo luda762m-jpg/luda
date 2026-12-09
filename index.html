@@ -185,7 +185,7 @@
         .portfolio {
           --case-edge: clamp(1.25rem, 3.125vw, 5rem);
           --case-bottom: clamp(1.25rem, .75rem + 1.15vw, 2.5rem);
-          padding: clamp(5rem, 2.75rem + 3.75vw, 9.5rem)
+          padding: calc(clamp(5rem, 2.75rem + 3.75vw, 9.5rem) - 20px)
             var(--case-edge) var(--case-bottom);
           grid-template-rows: auto 1fr;
           row-gap: clamp(.85rem, .45rem + .65vw, 1.5rem);
