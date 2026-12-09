@@ -212,6 +212,38 @@
       }
     `;
     page.head.append(style);
+    const flip = page.querySelector('.gallery .flip');
+    const messages = [...page.querySelectorAll('.chat > li')];
+    const motionPreference = caseFrame.contentWindow.matchMedia('(prefers-reduced-motion: reduce)');
+    const animations = new Map();
+
+    function replayChat() {
+      if (motionPreference.matches) return;
+      messages.forEach((message, index) => {
+        animations.get(message)?.cancel();
+        caseFrame.contentWindow.gsap?.killTweensOf(message);
+        message.style.removeProperty('opacity');
+        message.style.removeProperty('transform');
+        animations.set(message, message.animate([
+          { opacity: 0, transform: 'translateY(10px) scale(.85)' },
+          { opacity: 1, transform: 'translateY(-2px) scale(1.015)', offset: .78 },
+          { opacity: 1, transform: 'translateY(0) scale(1)' },
+        ], { duration: 510, delay: index * 150, easing: 'cubic-bezier(.2,.7,.25,1)', fill: 'backwards' }));
+      });
+    }
+
+    // Запускаем переписку в том же кадре, в котором карусель меняет слайд.
+    if (flip) {
+      let rotation = flip.style.transform;
+      new MutationObserver(() => {
+        if (rotation === flip.style.transform) return;
+        rotation = flip.style.transform;
+        replayChat();
+      }).observe(flip, { attributes: true, attributeFilter: ['style'] });
+      motionPreference.addEventListener('change', () => {
+        if (motionPreference.matches) animations.forEach(animation => animation.cancel());
+      });
+    }
     const desktop = caseFrame.contentWindow.matchMedia('(min-width: 64rem)');
     const resize = () => {
       const measured = desktop.matches ? portfolio : page.body;
