@@ -169,8 +169,11 @@
   // Подстраиваем высоту кейса под содержимое, чтобы прокрутка оставалась общей.
   const caseFrame = document.querySelector('#portfolio-case iframe');
   let caseFrameObserver;
+  let resizeController;
   function fitCaseFrame() {
     caseFrameObserver?.disconnect();
+    resizeController?.abort();
+    resizeController = new AbortController();
     const page = caseFrame.contentDocument;
     if (!page?.body) return;
     const portfolio = page.querySelector('.portfolio');
@@ -243,7 +246,7 @@
         .portfolio__summary .portfolio__portrait-image {
           object-position: right top;
         }
-        .gallery { width: min(100%, 38rem); }
+        .gallery { width: min(100%, 38rem, var(--case-slide-width, 38rem)); margin-inline: auto; }
       }
     `;
     page.head.append(style);
@@ -341,6 +344,15 @@
     }
     const desktop = caseFrame.contentWindow.matchMedia('(min-width: 64rem)');
     const resize = () => {
+      if (desktop.matches) {
+        const gallery = page.querySelector('.gallery');
+        const galleryTop = gallery.getBoundingClientRect().top - portfolio.getBoundingClientRect().top;
+        const available = Math.max(100, window.innerHeight - galleryTop - 20);
+        const width = Math.floor(available * 1.94) + 'px';
+        if (gallery.style.getPropertyValue('--case-slide-width') !== width) {
+          gallery.style.setProperty('--case-slide-width', width);
+        }
+      }
       const measured = desktop.matches ? portfolio : page.body;
       const height = Math.ceil(measured.getBoundingClientRect().height);
       if (height > 0) caseFrame.style.height = height + 'px';
@@ -348,6 +360,7 @@
     caseFrameObserver = new ResizeObserver(resize);
     caseFrameObserver.observe(page.body);
     caseFrameObserver.observe(portfolio);
+    window.addEventListener('resize', resize, { signal: resizeController.signal });
     resize();
   }
   caseFrame.addEventListener('load', fitCaseFrame);
