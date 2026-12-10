@@ -7,17 +7,12 @@
   /* ScrollTrigger при обновлении возвращает браузеру прежнее «восстанавливать прокрутку» — закрепляем «вручную» и у него */
   var keepManual = function () { try { if (window.gsap && window.ScrollTrigger) { window.gsap.registerPlugin(window.ScrollTrigger); window.ScrollTrigger.clearScrollMemory('manual'); } } catch (e) {} history.scrollRestoration = 'manual'; };
   keepManual(); window.addEventListener('load', keepManual);
-  /* перед перезагрузкой — наверх: браузер точно не вернёт в середину страницы */
-  window.addEventListener('beforeunload', function () { history.scrollRestoration = 'manual'; window.scrollTo(0, 0); });
   /* идёт ли сейчас прокрутка: фоновые анимации на это время замирают — прокрутка остаётся плавной */
   window.__scrollT = 0;
   window.addEventListener('scroll', function () { window.__scrollT = performance.now(); }, { passive: true });
   window.isScrolling = function () { return performance.now() - window.__scrollT < 200; };
   var toTop = function () { if (location.hash) return; window.scrollTo(0, 0); if (window.lenis) window.lenis.scrollTo(0, { immediate: true, force: true }); };
   toTop();
-  window.addEventListener('DOMContentLoaded', toTop);
-  window.addEventListener('load', function () { toTop(); setTimeout(toTop, 0); });
-  window.addEventListener('pageshow', function (e) { if (e.persisted) toTop(); });
 
   /* Окно перешло через границу «телефон / компьютер» (открыли узким и растянули или наоборот):
      блоки собраны под другую раскладку — страницы кейса легли бы друг на друга, закрепления не сработали бы.
@@ -305,7 +300,6 @@ document.documentElement.classList.replace('no-js', 'js');
   if (bg) gsap.fromTo(bg, { yPercent: -2.5 }, { yPercent: 2.5, ease: 'none',
     scrollTrigger: { trigger: bg.parentNode, start: 'top bottom', end: 'bottom top', scrub: true } });
 
-  window.addEventListener('load', function () { ScrollTrigger.refresh(); });
 })();
 
 /* Третий блок: кольцо из плашек с работами — Round Carousel (Originkit), без React.
