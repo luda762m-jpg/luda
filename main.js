@@ -45,7 +45,7 @@
     requestAnimationFrame(function () {
       hereTick = false;
       var mid = window.innerHeight / 2;
-      document.querySelectorAll('main section[id]')   /* закреплённые блоки завёрнуты в pin-spacer */.forEach(function (s) {
+      document.querySelectorAll('main section[id], .site-footer')   /* закреплённые блоки завёрнуты в pin-spacer */.forEach(function (s) {
         var r = s.getBoundingClientRect();
         if (r.top <= mid && r.bottom > mid) here = s.id;
       });
@@ -894,7 +894,7 @@ document.documentElement.classList.replace('no-js', 'js');
   if (!header) return;
   var LIGHT = { ink: '#1A2C30', accent: '#A9502C', bg: '237, 232, 225' };
   var DARK = { ink: '#E8DCC8', accent: '#C9A27A', bg: '18, 31, 34' };
-  var sections = Array.from(document.querySelectorAll('main section[id]'));
+  var sections = Array.from(document.querySelectorAll('main section[id], .site-footer'));
   var heading = {
     top: '.say', works: '.works__title', talk: '.talk__title',
     show: '.show__title', gallery: '.dg__title', sites: '.sites__title',
@@ -913,6 +913,9 @@ document.documentElement.classList.replace('no-js', 'js');
         ink = style.color;
         var rgb = ink.match(/\d+(?:\.\d+)?/g);
         light = rgb && (.299 * rgb[0] + .587 * rgb[1] + .114 * rgb[2]) < 150;
+      } else if (active.id === 'contacts') {
+        light = true;
+        ink = style.color;
       } else if (active.id === 'next-site') {
         light = true;
         ink = '#1A2B31'; // цвет заголовка во вложенном экране «Ваш сайт следующий»
@@ -978,7 +981,7 @@ document.documentElement.classList.replace('no-js', 'js');
   var points = function () {
     var list = [];
     var pins = window.ScrollTrigger ? window.ScrollTrigger.getAll().filter(function (t) { return t.pin; }) : [];
-    document.querySelectorAll('main section[id]').forEach(function (sec) {
+    document.querySelectorAll('main section[id], .site-footer').forEach(function (sec) {
       var st = pins.filter(function (t) { return t.trigger === sec; })[0];
       if (st) {
         var n = pagesOf(sec);
@@ -1026,7 +1029,7 @@ document.documentElement.classList.replace('no-js', 'js');
 (function () {
   'use strict';
   if (!('IntersectionObserver' in window)) return;
-  var secs = Array.prototype.slice.call(document.querySelectorAll('main section[id]'));
+  var secs = Array.prototype.slice.call(document.querySelectorAll('main section[id], .site-footer'));
   var infiniteIn = function (sec) {
     if (!window.gsap) return [];
     return window.gsap.globalTimeline.getChildren(true, true, true).filter(function (t) {
