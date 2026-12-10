@@ -901,48 +901,75 @@ document.documentElement.classList.replace('no-js', 'js');
   });
 })();
 
-/* Шапка подстраивает цвет под блок, который сейчас под ней:
-   на тёмных — светлые буквы и медь, на светлых (кольцо работ, светлые сцены «Моего подхода») — тёмно-зелёные. */
+/* Цвет шапки следует заголовку блока, который находится под ней. */
 (function () {
   'use strict';
   var header = document.querySelector('[data-header]');
   if (!header) return;
-  var LIGHT = { hc: '#1A2C30', acc: '#A9502C', bg: '237, 232, 225' };
-  var DARK = { hc: '#E8DCC8', acc: '#C9A27A', bg: '18, 31, 34' };
-  var sections = Array.prototype.slice.call(document.querySelectorAll('main section')); // «Мой подход» закреплён и обёрнут — поэтому не только прямые потомки
-  var isLight = function (rgb) {
-    var m = rgb.match(/\d+(\.\d+)?/g); if (!m) return false;
-    return (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) > 150;
+  var LIGHT = { ink: '#1A2C30', accent: '#A9502C', bg: '237, 232, 225' };
+  var DARK = { ink: '#E8DCC8', accent: '#C9A27A', bg: '18, 31, 34' };
+  var sections = Array.from(document.querySelectorAll('main section[id]'));
+  var heading = {
+    top: '.say', works: '.works__title', talk: '.talk__title',
+    show: '.show__title', gallery: '.dg__title', sites: '.sites__title',
   };
-  var last = '', lastFill = '';
+  var active, frame = 0;
+  var set = function (key, value) {
+    if (header.style.getPropertyValue(key) !== value) header.style.setProperty(key, value);
+  };
+  var apply = function () {
+    var light = false, ink = '', fill = '';
+    if (active) {
+      var style = getComputedStyle(active);
+      var selector = heading[active.id];
+      fill = style.backgroundColor;
+      if (active.id === 'approach') {
+        ink = style.color;
+        var rgb = ink.match(/\d+(?:\.\d+)?/g);
+        light = rgb && (.299 * rgb[0] + .587 * rgb[1] + .114 * rgb[2]) < 150;
+      } else if (active.id === 'next-site') {
+        light = true;
+        ink = '#1A2B31'; // цвет заголовка во вложенном экране «Ваш сайт следующий»
+      } else if (active.id === 'case') {
+        light = active.getAttribute('data-page') === '1';
+        selector = '.case__head .story__title';
+        if (light) { ink = style.getPropertyValue('--ink').trim(); fill = '#FBF4E6'; }
+      } else if (active.id === 'story') {
+        light = active.classList.contains('is-grid');
+        selector = light ? '.nowg__gtitle' : '.story__title';
+      } else {
+        light = active.id === 'works' || active.id === 'contact';
+      }
+      var title = selector && active.querySelector(selector);
+      if (!ink && title) ink = getComputedStyle(title).color;
+    }
+    var palette = light ? LIGHT : DARK;
+    if (!fill || fill === 'transparent' || /rgba\(.*,\s*0\)$/.test(fill)) fill = 'rgb(' + palette.bg + ')';
+    set('--hc', ink || palette.ink);
+    set('--hc-accent', palette.accent);
+    set('--hc-bg', palette.bg);
+    set('--hc-fill', fill);
+  };
   var update = function () {
-    var y = header.offsetHeight / 2, under = null;
-    for (var i = 0; i < sections.length; i++) {
-      var r = sections[i].getBoundingClientRect();
-      if (r.top <= y && r.bottom > y) { under = sections[i]; break; }
-    }
-    var light = false;
-    if (under) {
-      if (under.classList.contains('works') || under.classList.contains('final')) light = true;   // светлый фирменный фон
-      /* в «Моём подходе» фон меняется со сценой: светлый текст блока = тёмный фон, и наоборот */
-      else if (under.classList.contains('approach')) light = !isLight(getComputedStyle(under).color);
-      else if (under.classList.contains('story')) light = under.classList.contains('is-now'); // «Сейчас» — светлое фото
-      else if (under.classList.contains('case')) light = under.getAttribute('data-page') === '1'; // «После» — светлый фон
-    }
-    /* телефон: шапка заливается цветом блока под ней — текст блока не просвечивает сквозь неё */
-    var fill = under ? getComputedStyle(under).backgroundColor : '';
-    if (!fill || /rgba\(.*,\s*0\)$/.test(fill) || fill === 'transparent') fill = 'rgb(' + (light ? LIGHT : DARK).bg + ')';
-    if (fill !== lastFill) { lastFill = fill; header.style.setProperty('--hc-fill', fill); }
-    var key = light ? 'L' : 'D';
-    if (key === last) return;
-    last = key;
-    var t = light ? LIGHT : DARK;
-    header.style.setProperty('--hc', t.hc);
-    header.style.setProperty('--hc-accent', t.acc);
-    header.style.setProperty('--hc-bg', t.bg);
+    frame = 0;
+    var y = header.offsetHeight / 2;
+    active = sections.find(function (section) {
+      var box = section.getBoundingClientRect();
+      return box.top <= y && box.bottom > y;
+    });
+    apply();
   };
-  window.addEventListener('scroll', update, { passive: true });
-  setInterval(update, 400); // сцены «Моего подхода» меняют фон и без прокрутки
+  var schedule = function () { if (!frame) frame = requestAnimationFrame(update); };
+  var observer = new MutationObserver(function (entries) {
+    if (entries.some(function (entry) { return entry.target === active; })) apply();
+  });
+  sections.forEach(function (section) {
+    var attribute = { approach: 'style', story: 'class', case: 'data-page' }[section.id];
+    if (attribute) observer.observe(section, { attributeFilter: [attribute] });
+  });
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  window.addEventListener('load', schedule, { once: true });
   update();
 })();
 
