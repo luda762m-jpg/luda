@@ -60,8 +60,8 @@
 }
 .site-footer__grid .site-footer__logo:hover { text-decoration: none; }
 
-.site-footer__name { margin-bottom: .65rem; font-size: 1.25rem; font-weight: 600; }
-.site-footer__description { line-height: 1.5; }
+.site-footer__name { margin-bottom: .25rem; font-size: 1.25rem; font-weight: 600; }
+.site-footer__description { font-size: .875em; line-height: 1.4; }
 .site-footer__grid h3 {
   margin: 0 0 .65rem;
   font-size: .78rem;
