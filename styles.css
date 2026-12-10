@@ -873,7 +873,7 @@ a { color: inherit; text-decoration: none; }
   display: flex; align-items: center; pointer-events: none; white-space: nowrap;
   font-weight: 300; font-size: calc(230 * var(--u)); line-height: 1; letter-spacing: -.03em; color: rgba(189, 183, 177, .2); }
 .case__page--shot + .case__page--shot .case__ghost { font-size: calc(var(--S) * .33); }
-.case__ghost .ch { display: inline-block; will-change: transform, opacity; }
+.case__ghost .ch { display: inline-block; }
 
 /* крупное фото: left 1254, top 157, 616×616 — квадрат, как фото во втором блоке (прямые углы, фото заполняет квадрат) */
 .case__page--shot .case__shot { position: absolute; z-index: 1; left: auto; right: calc(60 * var(--u)); top: calc(157 * var(--u)); width: calc(616 * var(--u)); height: calc(616 * var(--u));

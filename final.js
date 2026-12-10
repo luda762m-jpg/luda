@@ -30,7 +30,7 @@ function init() {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
   catch (e) { gsap.set(steps[steps.length - 1], { autoAlpha: 1 }); return; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0x000000, 0);
 
@@ -322,11 +322,13 @@ function init() {
   };
 
   gsap.set(steps, { autoAlpha: 0 });
-  new IntersectionObserver((en) => { if (en[0].isIntersecting) setup(); }, { rootMargin: '50% 0px' }).observe(sec);
-  /* лента загружается заранее — в первую свободную минуту после загрузки сайта, чтобы к последней странице всё было готово */
-  const early = () => idle(setup);
-  const kick = () => (window.afterHero ? window.afterHero(early) : setTimeout(early, 1500));
-  if (document.readyState === 'complete') kick(); else window.addEventListener('load', kick);
+  // Готовим ленту, когда до финала остаётся около половины экрана.
+  const preload = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    preload.disconnect();
+    idle(setup);
+  }, { rootMargin: '50% 0px' });
+  preload.observe(sec);
   new IntersectionObserver((en) => { near = en[0].isIntersecting; if (near) draw(); else if (!visible) halt(); }, { threshold: 0 }).observe(sec);
   /* показ начинается, когда страница открыта больше чем наполовину */
   new IntersectionObserver((en) => { visible = en[0].intersectionRatio > 0.5; if (visible) start(); else stop(); }, { threshold: [0, 0.5, 1] }).observe(sec);

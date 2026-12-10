@@ -229,7 +229,7 @@
     w += 2 * m; h += 2 * m;
     gsap.set(frame, { width: w, height: h });
     var to = ph ? { x: 0, y: -H / 2 + 96 + h / 2 } : { x: -(W / 2 - w / 2 - W * 0.075), y: 0 };
-    if (ph) { it.style.top = (96 + h + 70) + 'px'; cb.style.top = (96 + h + 34) + 'px'; var y0 = host.getBoundingClientRect().top + window.scrollY; if (window.lenis) window.lenis.scrollTo(y0, { duration: 0.8 }); else window.scrollTo({ top: y0, behavior: 'smooth' }); }
+    if (ph) { it.style.top = (96 + h + 70) + 'px'; cb.style.top = (96 + h + 34) + 'px'; var y0 = host.getBoundingClientRect().top + window.scrollY; window.scrollTo({ top: y0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }); }
     gsap.set(sl, { xPercent: -50, yPercent: -50, x: 0, y: ph ? to.y : 0, autoAlpha: 1, rotation: 0, scale: ph ? 1 : 0.9 });
     gsap.set(dc, { xPercent: -50, yPercent: -50, width: w * 1.08, height: h * 1.08, x: 0, y: ph ? to.y : 0, opacity: 1 });
     var parts = [cb].concat(Array.prototype.slice.call(it.children));

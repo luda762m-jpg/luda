@@ -218,7 +218,11 @@ function init() {
     g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 2; g.strokeRect(m, m, W - 2 * m, H - 2 * m);
     return c;
   };
-  let dirty = true;
+  let raf = 0;
+  // Запрашиваем кадр при изменении сцены, без постоянного цикла.
+  function invalidate() {
+    if (visible && !document.hidden && !raf) raf = requestAnimationFrame(draw);
+  }
   works.forEach((wk, i) => {
     const pw = PH * (wk.w / wk.h);
     const fw = pw + 2 * MAT, fh = PH + 2 * MAT;
@@ -263,10 +267,10 @@ function init() {
       if (warmed) renderer.initTexture(pt);                     // заранее в видеопамять — при показе не дёргается
       const pmat = new THREE.MeshBasicMaterial({ map: pt, toneMapped: false, transparent: true, opacity: 0 });
       const pic = new THREE.Mesh(new THREE.PlaneGeometry(pw, PH), pmat);
-      gsap.to(pmat, { opacity: 1, duration: reduce ? 0 : 0.8, ease: 'power1.out', onUpdate: () => { dirty = true; }, onComplete: () => { pmat.transparent = false; pmat.needsUpdate = true; } });   // проявляется, а не выскакивает
+      gsap.to(pmat, { opacity: 1, duration: reduce ? 0 : 0.8, ease: 'power1.out', onUpdate: () => { invalidate(); }, onComplete: () => { pmat.transparent = false; pmat.needsUpdate = true; } });   // проявляется, а не выскакивает
       pic.position.set(0, fh / 2, DEPTH / 2 + 0.003);
       tilt.add(pic);
-      dirty = true;
+      invalidate();
     };
     im.src = wk.src;
   });
@@ -299,16 +303,20 @@ function init() {
     if (timer) timer.kill();
     showCaption(i);
     active = i;
-    spin = gsap.to(st, { rot: target, duration: reduce ? 0 : (opts && opts.fast ? 0.6 : 0.95), ease: QUART, onUpdate: () => { dirty = true; }, onComplete: () => { spin = null; schedule(); } });
+    spin = gsap.to(st, { rot: target, duration: reduce ? 0 : (opts && opts.fast ? 0.6 : 0.95), ease: QUART, onUpdate: () => { invalidate(); }, onComplete: () => { spin = null; schedule(); } });
   };
 
   /* ---------- камера: передняя работа целиком, подпись — на переднем крае подставки ---------- */
-  let phone = false;
+  let phone = false, previousWidth = 0, previousHeight = 0, previousRatio = 0;
   const fit = () => {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (!w || !h) return;
     phone = window.matchMedia('(max-width: 1000px), (max-aspect-ratio: 7/5)').matches;
-    renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
+    const ratio = Math.min(1.5, window.devicePixelRatio || 1);
+    if (w === previousWidth && h === previousHeight && ratio === previousRatio) return;
+    previousWidth = w; previousHeight = h;
+    if (ratio !== previousRatio) renderer.setPixelRatio(ratio);
+    previousRatio = ratio;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const fh = PH + 2 * MAT + 0.16;
@@ -322,7 +330,7 @@ function init() {
     if (phone) camera.clearViewOffset();
     else camera.setViewOffset(w, h, -w * 0.07, -h * 0.07, w, h);   // подставка — ниже и правее: слева место подписи
     camera.updateProjectionMatrix();
-    dirty = true;
+    invalidate();
   };
   fit();
   window.addEventListener('resize', fit);
@@ -358,7 +366,7 @@ function init() {
     const now = performance.now();
     drag.v = (e.clientX - drag.lx) / Math.max(1, now - drag.t); drag.t = now; drag.lx = e.clientX;
     st.rot = drag.rot + dx * (phone ? 0.011 : 0.0055);
-    dirty = true;
+    invalidate();
     const i = indexAt(st.rot);
     if (i !== shown) showCaption(i);
   });
@@ -386,7 +394,7 @@ function init() {
   /* ---------- заход в блок: подставка выезжает снизу с поворотом, работы встают по очереди ---------- */
   const intro = () => {
     started = true;
-    const tl = gsap.timeline({ onUpdate: () => { dirty = true; }, onComplete: schedule });
+    const tl = gsap.timeline({ onUpdate: () => { invalidate(); }, onComplete: schedule });
     if (!reduce) {
       st.rot = 1.4;
       tl.fromTo(world.position, { y: -1.4 }, { y: 0, duration: 1.4, ease: 'power2.out' }, 0);
@@ -405,15 +413,13 @@ function init() {
   };
 
   /* ---------- отрисовка: только пока блок виден и что-то меняется ---------- */
-  let raf = 0;
-  const loop = () => {
-    raf = requestAnimationFrame(loop);
-    if (!dirty) return;
-    dirty = false;
+  function draw() {
+    raf = 0;
+    if (!visible || document.hidden) return;
     place();
     renderer.render(scene, camera);
     lead();
-  };
+  }
   const pt = new THREE.Vector3();
   function lead() {
     if (!leadSvg || phone) return;
@@ -430,13 +436,12 @@ function init() {
     leadLine.setAttribute('points', sx.toFixed(1) + ',' + sy.toFixed(1) + ' ' + kx.toFixed(1) + ',' + sy.toFixed(1) + ' ' + dx.toFixed(1) + ',' + dy.toFixed(1));
     leadDot.setAttribute('cx', dx.toFixed(1)); leadDot.setAttribute('cy', dy.toFixed(1));
   }
-  gsap.ticker.add(() => { if (raf && (busy || spin)) lead(); });   // пока меняется подпись — линия держится за плашку
   if (!reduce) gsap.set(canvas, { autoAlpha: 0 });
   new IntersectionObserver((en) => {
     visible = en[0].isIntersecting;
     if (visible) {
-      if (!raf) { dirty = true; raf = requestAnimationFrame(loop); }
-      if (!started) intro(); else if (timer) timer.resume();
+      invalidate();
+      if (!started) intro(); else if (timer && !cardOpen && !document.hidden) timer.resume();
     } else {
       if (raf) { cancelAnimationFrame(raf); raf = 0; }
       if (timer) timer.pause();
