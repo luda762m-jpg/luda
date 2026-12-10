@@ -19,6 +19,7 @@ function init() {
   const stacked = false;   // телефон — тот же разворот, что на компьютере: лист перекидывается слева направо и обратно
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rings = section.querySelector('.apx__rings');
+  let flat = false;
   const scenes = Array.prototype.map.call(section.querySelectorAll('.apx__scene'), (li) => ({
     phrase: li.querySelector('.apx__phrase').textContent.trim(),
     note: li.querySelector('.apx__note').textContent.trim(),
@@ -321,6 +322,7 @@ function init() {
   /* кубик Рубика из фирменных цветов: сам поворачивает слои с упругим доводом и медленно вращается */
   const rubik = () => {
     const S = Math.round(Math.min(AREA.w, AREA.h));
+    if (flat) return { enter() {}, tick() {}, draw() {} };
     let renderer = null;
     try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch (e) { return { enter() {}, tick() {}, draw() {} }; }
     renderer.setPixelRatio(1); renderer.setSize(S, S, false); renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -458,6 +460,7 @@ function init() {
       paint();
       return { L, R, anim, paint };
     });
+    if (flat) return;
     /* порядок: обложка, чистые листы, развороты сцен, чистые листы. Левая страница разворота — нечётная */
     pages = [];
     for (let p = 0; p < PAGES; p++) {
@@ -505,7 +508,7 @@ function init() {
   let ringT = 0;
   let step = 0, inView = false, raf = 0, lastT = 0, acc = 0, shown = -1;
   const sceneOf = (st) => st;
-  const animating = () => (!live || reduce ? -1 : step);
+  const animating = () => (!live || reduce || flat ? -1 : step);
   const loop = (now) => {
     raf = 0;
     if (!inView || document.hidden) return;
@@ -520,7 +523,7 @@ function init() {
     e.paint();
     if (book) book.needsRender = true;                         // библиотека рисует кадр, только если что-то сдвинулось — просим и сейчас
   };
-  const wake = () => { if (!raf && inView) { lastT = 0; raf = requestAnimationFrame(loop); } };
+  const wake = () => { if (!flat && !raf && inView) { lastT = 0; raf = requestAnimationFrame(loop); } };
 
   /* ---------- телефон: вертикальный разворот — сверху что не так, на кольцах, снизу как решаю я ----------
      Перелистывание: нижний лист поднимается через кольца наверх, открывая следующий разворот (назад — наоборот). */
@@ -555,7 +558,7 @@ function init() {
     if (a === b) return;
     const n = scenes.length, fwd = ((b - a + n) % n) <= n / 2;
     flipping = { b };
-    if (reduce) { finish(); return; }
+    if (reduce || flat) { finish(); return; }
     const gap = pad.bind.offsetHeight, slot = fwd ? pad.bottom : pad.top;
     pad.leaf.style.cssText = 'top:' + slot.offsetTop + 'px;height:' + slot.offsetHeight + 'px;transform-origin:50% ' + (fwd ? -gap / 2 : slot.offsetHeight + gap / 2) + 'px';
     if (fwd) { pad.front.appendChild(live[a].R.canvas); pad.back.appendChild(live[b].L.canvas); pad.bottom.replaceChildren(live[b].R.canvas); }
@@ -594,7 +597,8 @@ function init() {
     book.needsRender = true;
   };
   const start = () => {
-    if (stacked) { flatStart(); return; }
+    flat = window.portfolioHasFast3D?.() === false;
+    if (flat || stacked) { flatStart(); return; }
     build();
     book = new LeafThrough(host, {
       pages,
@@ -621,7 +625,7 @@ function init() {
   window.approachBook = {
     show(st) {
       step = st;
-      if (stacked) flatShow(st);
+      if (flat || stacked) flatShow(st);
       if (book) book.goTo(pageOfStep(st), { animate: !reduce });
       setStack(sceneOf(st));
       /* пока лист переворачивается, кольца прячутся — лист проходит сквозь них */
@@ -636,14 +640,10 @@ function init() {
   /* шрифт от руки — до первой отрисовки страниц */
   const font = new FontFace('Studio Script', 'url(fonts/studio-script.ttf)');
   font.load().then((f) => { document.fonts.add(f); }).catch(() => {}).then(() => {
-    /* блокнот строится заранее, в первую свободную минуту после загрузки сайта: тяжёлая подготовка
-       не совпадает ни с первым экраном, ни с прокруткой (иначе прокрутка к блоку могла бы споткнуться) */
+    // Готовим блокнот только при приближении к разделу.
     let done = false;
     const go = () => { if (done) return; done = true; io.disconnect(); start(); };
-    const idle = (fn) => (window.requestIdleCallback ? window.requestIdleCallback(fn, { timeout: 2500 }) : setTimeout(fn, 200));
     const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) go(); }, { rootMargin: '60% 0px' });   // запасной путь — если до блока долистали раньше
     io.observe(section);
-    const early = () => (window.afterHero ? window.afterHero(() => idle(go)) : setTimeout(() => idle(go), 1200));
-    if (document.readyState === 'complete') early(); else window.addEventListener('load', early);
   });
 }

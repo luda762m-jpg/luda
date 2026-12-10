@@ -8,7 +8,14 @@ import * as THREE from 'three';
 
 const sec = document.querySelector('[data-show]');
 const gsap = window.gsap;
-if (sec && gsap) init();
+if (sec && gsap) {
+  const approach = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    approach.disconnect();
+    init();
+  }, { rootMargin: '75% 0px' });
+  approach.observe(sec);
+}
 
 function init() {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -98,7 +105,7 @@ function init() {
   function mark(i) { if (navCur) navCur.textContent = pad(i + 1); dotEls.forEach((b, k) => { b.classList.toggle('is-on', k === i); b.setAttribute('aria-current', k === i ? 'true' : 'false'); }); }
 
   /* ---------- подробности — карточка галереи (та же), открывается прямо здесь, поверх подставки ---------- */
-  let cardOpen = false;
+  let cardOpen = false, timer = null, visible = false;
   const openCard = (i) => {
     if (cardOpen || !window.galleryCard) return;
     window.galleryCard(works[i].src.split('/').pop().split('?')[0].split('.')[0], sec);
@@ -112,11 +119,23 @@ function init() {
   const stage = sec.querySelector('.show__stage');
   const canvas = sec.querySelector('.show__canvas');
   let renderer = null;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { renderer = null; }
+  try { if (window.portfolioHasFast3D?.() !== false) renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { renderer = null; }
   if (!renderer) {                                        // без WebGL — просто первая работа картинкой
     stage.classList.add('is-flat');
-    const im = new Image(); im.src = works[0].src; im.alt = works[0].alt; im.className = 'show__flat'; stage.appendChild(im);
-    showCaption(0);
+    const image = new Image();
+    image.className = 'show__flat';
+    stage.appendChild(image);
+    let selected = 0;
+    const show = (index) => {
+      selected = (index + total) % total;
+      image.src = works[selected].src;
+      image.alt = works[selected].alt;
+      showCaption(selected);
+    };
+    nav.querySelector('.dg__arrow--prev').addEventListener('click', () => show(selected - 1));
+    nav.querySelector('.dg__arrow--next').addEventListener('click', () => show(selected + 1));
+    dotEls.forEach((dot, index) => dot.addEventListener('click', () => show(index)));
+    show(0);
     return;
   }
   renderer.setClearColor(0x000000, 0);
@@ -290,7 +309,7 @@ function init() {
     });
   };
   const HOLD = 2.4;   // работа стоит впереди ~2,5 с — живой темп, клиент видит все работы за полминуты
-  let timer = null, visible = false, started = false, drag = null;
+  let started = false, drag = null;
   const schedule = () => {
     if (timer) timer.kill();
     if (reduce) return;
@@ -464,6 +483,5 @@ function init() {
     renderer.render(scene, camera);
   };
   const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
-  const later = () => (window.afterHero ? window.afterHero(() => setTimeout(() => idle(warm, { timeout: 4000 }), 1500)) : setTimeout(() => idle(warm, { timeout: 4000 }), 1500));
-  if (document.readyState === 'complete') later(); else window.addEventListener('load', later, { once: true });
+  idle(warm);
 }

@@ -21,10 +21,8 @@ const gsap = window.gsap;
 if (section && canvas && gsap) {
   let booted = false;
   const boot = () => { if (booted) return; booted = true; io.disconnect(); init(); };
-  const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) boot(); }, { rootMargin: '40% 0px' });
+  const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) boot(); }, { rootMargin: '75% 0px' });
   io.observe(section);
-  if (window.afterHero) window.afterHero(boot); else boot();
-  ['wheel', 'touchmove', 'keydown', 'click'].forEach((ev) => window.addEventListener(ev, boot, { once: true, passive: true }));   // человек начал листать — готовим сразу, чтобы закрепление блока не сдвинуло страницу позже
 }
 
 function loadImage(src) {
@@ -153,6 +151,7 @@ async function init() {
   const stacked = window.matchMedia('(max-width: 1000px), (max-aspect-ratio: 7/5)').matches;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  if (window.portfolioHasFast3D?.() === false) { section.classList.add('no-gl'); return; }
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });

@@ -420,7 +420,8 @@ a { color: inherit; text-decoration: none; }
 }
 /* изнанка плашек — приглушённая (как innerDim 2) */
 /* изнанка плашек — затемнение заливкой, а не фильтром: фильтр на 13 крутящихся 3D-плашках тормозил */
-.works__back { transform: rotateY(180deg); box-shadow: inset 0 0 0 100vmax rgba(10, 8, 6, .8); }
+.works__back { transform: rotateY(180deg); }
+.works__back::after { content: ''; position: absolute; inset: 0; background: rgba(10, 8, 6, .8); }
 
 @media (max-width: 1000px), (max-aspect-ratio: 7/5) {
   .works { --u: 1px; height: auto; min-height: 0; display: block; padding: 56px 20px 56px; }
@@ -1345,60 +1346,6 @@ a { color: inherit; text-decoration: none; }
   .sites__by b { font-size: 15px; } .sites__by span { font-size: 12px; }
 }
 
-/* ===== Последняя страница — главные экраны сайтов на цилиндре («Cinematic 3D Scroll», codrops) ===== */
-/* один экран: пролёт камеры идёт сам, без прокрутки */
-.final { --u: min(calc(100vw / 1920), calc(100svh / 1080)); position: relative; height: 100svh; min-height: 560px; background: #EDE8E1; }
-.final__stage { position: absolute; inset: 0; overflow: hidden; overflow: clip;
-  background: radial-gradient(70% 62% at 50% 46%, #F4F0EA 0%, #EDE8E1 55%, #E1D7C9 100%); }
-.final__gl { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-/* заголовки этапов: вверху, в центре, внизу — как в образце; шрифты сайта, цвета для светлого фона */
-.final__step { position: absolute; z-index: 2; left: 50%; translate: -50% 0; width: calc(1400 * var(--u)); display: flex; flex-direction: column; align-items: center; text-align: center; pointer-events: none; }
-.final__step--top { top: calc(120 * var(--u)); }
-.final__step--center { top: 50%; translate: -50% -50%; }
-.final__step--bottom { bottom: calc(70 * var(--u)); pointer-events: auto; }
-.final__title { margin: 0; font-weight: 500; font-size: calc(72 * var(--u)); line-height: 1.1; letter-spacing: -.02em; color: #1A2C30; transition: color .8s ease; }
-/* на тёмном (экраны сайтов под заголовком) — светлый текст, на светлом — тёмный, без теней. Решает final.js по яркости под текстом */
-/* высказывания под заголовками — мелко, как подзаголовок; автор — чуть тише */
-.final__quote { margin: calc(16 * var(--u)) 0 0; max-width: calc(820 * var(--u)); font-weight: 300; font-size: calc(20 * var(--u)); line-height: 1.45; color: #6A5F51; text-wrap: balance; }
-.final__author { white-space: nowrap; font-style: italic; opacity: .8; }
-.final__step--center .final__quote { max-width: calc(660 * var(--u)); }   /* в центре кольца — уже, чтобы не подходить к стенкам */
-/* цвет — у каждой строки свой, по фону прямо под ней */
-.final__quote.final__ln.is-light { color: rgba(247, 242, 234, .88); }
-.final__ln { transition: color .8s ease; }
-.final__ln.is-light { color: #F7F2EA; }
-.final__sub.final__ln.is-light { color: rgba(247, 242, 234, .88); }
-.final__title .cap { width: auto; font-family: "Good Vibes Pro", "Great Vibes", cursive; font-weight: 400; font-size: 1.247em; line-height: .5; letter-spacing: 0; }
-.final__sub { margin: calc(14 * var(--u)) 0 0; max-width: calc(760 * var(--u)); font-weight: 300; font-size: calc(24 * var(--u)); line-height: 1.4; color: #6A5F51; transition: color .8s ease; }
-/* финал: заголовок и подзаголовок — в одну строку, кнопка шире */
-.final__title--one, .final__sub--one { white-space: nowrap; }
-.final__sub--one { max-width: none; }
-.final__cta { margin-top: calc(30 * var(--u)); width: calc(760 * var(--u)); padding-inline: calc(64 * var(--u)); font-size: calc(24 * var(--u));
-  display: inline-flex; align-items: center; justify-content: center; gap: calc(14 * var(--u));
-  background-color: #A9502C; color: #FBF4E6; animation: final-breathe 3.2s ease-in-out infinite;
-  transition: background-color .5s ease, transform .3s ease; }
-/* при наведении кнопка плавно меняет цвет: медь → фирменная бирюза */
-.final__cta:hover { background-color: #2F4B52; }
-/* стрелка мягко «подталкивает» вперёд; при наведении уходит дальше */
-.final__arrow { flex: none; width: calc(28 * var(--u)); height: calc(28 * var(--u)); animation: final-nudge 1.8s ease-in-out infinite; }
-.final__cta:hover .final__arrow { animation-duration: .9s; }
-@keyframes final-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(calc(7 * var(--u))); } }
-/* мягкое «дыхание» свечения вокруг кнопки — того же цвета, что и кнопка */
-@keyframes final-breathe { 0%, 100% { box-shadow: 0 0 0 0 transparent, 0 calc(10 * var(--u)) calc(26 * var(--u)) color-mix(in srgb, #A9502C 22%, transparent); }
-  50% { box-shadow: 0 0 0 calc(10 * var(--u)) color-mix(in srgb, #A9502C 14%, transparent), 0 calc(14 * var(--u)) calc(34 * var(--u)) color-mix(in srgb, #A9502C 32%, transparent); } }
-@media (prefers-reduced-motion: reduce) { .final__cta, .final__arrow { animation: none; } }
-
-@media (max-width: 1000px), (max-aspect-ratio: 7/5) {
-  .final__step { width: calc(100% - 40px); }
-  .final__step--top { top: 96px; }
-  .final__step--bottom { bottom: 40px; }
-  .final__title { font-size: clamp(28px, 8vw, 48px); }
-  .final__sub { margin-top: 10px; max-width: 340px; font-size: 15px; }
-  .final__quote, .final__step--center .final__quote { margin-top: 10px; max-width: 330px; font-size: 13px; }
-  .final__cta { margin-top: 20px; width: min(100%, 340px); padding-inline: 36px; font-size: 18px; white-space: nowrap; gap: 10px; }
-  .final__arrow { width: 20px; height: 20px; }
-  .final__title--one, .final__sub--one { white-space: normal; }   /* на телефоне в одну строку не помещается */
-}
-
 /* блок не на экране — его бесконечные CSS-анимации (стрелки, пульс) стоят и не нагружают браузер */
 .is-off *, .is-off *::before, .is-off *::after { animation-play-state: paused !important; }
 
@@ -1582,6 +1529,13 @@ a { color: inherit; text-decoration: none; }
    светлые страницы: заголовки — тёмная бирюза #1A2C30, подзаголовки и тексты — та же бирюза, чуть мягче */
 .about__name, .story__title, .story__now .story__title, .case__title, .talk__title, .show__title, .sites__title, .show__name, .dg__title, .dg__item-title { color: #E8DCC8; }
 .about__adapt, .story__note, .case__kicker, .show__sub, .show__kicker, .sites__sub, .show__type, .dg__sub, .dg__item-sub, .dg__item-text { color: #BDB7B1; }
-.works__title, .final__title, .nowg__gtitle { color: #1A2C30; }
-.works__note, .final__sub, .nowg__cap { color: rgba(26, 44, 48, .8); }
-.final__sub.final__ln.is-light { color: #BDB7B1; }
+.works__title, .nowg__gtitle { color: #1A2C30; }
+.works__note, .nowg__cap { color: rgba(26, 44, 48, .8); }
+
+/* Блокнот с двумя страницами на устройствах с программным WebGL. */
+.apx .apx__book.is-flat { inset: 3%; display: grid; place-items: center; }
+.apx__book.is-flat .nb-pad { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(100%, 70vh); }
+.apx__book.is-flat .nb-slot canvas { display: block; width: 100%; height: auto; }
+.apx__book.is-flat .nb-bind, .apx__book.is-flat .nb-leaf { display: none; }
+
+.story.no-gl .rt .ch, .show:has(.show__stage.is-flat) .rt .ch { opacity: 1; }

@@ -123,7 +123,7 @@ document.documentElement.classList.replace('no-js', 'js');
   /* заголовки, которые ведут сцены блоков (они сами вызывают rtPlay в нужный момент) */
   var managed = '.story__title, .story__note, .case__title, .case__kicker, .talk__title, .show__title, .show__sub, .show__kicker, .sites__title, .sites__sub';
   /* заголовки, которые проигрываются сами при появлении на экране */
-  var auto = '.works__title, .works__note p, .final__title .final__ln, .final__sub';
+  var auto = '.works__title, .works__note p';
   document.querySelectorAll(managed).forEach(split);
   var list = Array.prototype.slice.call(document.querySelectorAll(auto));
   list.forEach(split);
@@ -139,9 +139,9 @@ document.documentElement.classList.replace('no-js', 'js');
    слова не разрываются при переносе. Следующий абзац группы начинается с паузой. */
 (function () {
   'use strict';
-  document.querySelectorAll('.says, .about__name, .apx__answer').forEach(function (group) {
+  document.querySelectorAll('.says, .apx__answer').forEach(function (group) {
     var i = 0, prev = null;
-    group.querySelectorAll('.say__line, .about__name-line, .apx__line').forEach(function (line) {
+    group.querySelectorAll('.say__line, .apx__line').forEach(function (line) {
       var block = line.closest('.say') || group;
       if (prev && block !== prev) i += group.classList.contains('says') ? 2 : 6;   // первый экран: вторая надпись продолжает тот же ровный ритм
       prev = block;
@@ -178,40 +178,6 @@ document.documentElement.classList.replace('no-js', 'js');
     });
     group.classList.add('is-split');
   });
-})();
-
-/* Появление второго блока — одна синхронная цепочка.
-   На компьютере блок помещается в окно целиком, поэтому всё запускается разом, когда блок
-   въехал на треть: имя по буквам, подпись, «20+», карточки слева направо, подпись и плашки.
-   На телефоне блок длинный — там каждый элемент проявляется, когда до него докрутили. */
-(function () {
-  'use strict';
-  var about = document.querySelector('.about');
-  var items = about ? Array.prototype.slice.call(about.querySelectorAll('[data-reveal]')) : [];
-  if (!items.length) return;
-  var show = function (el) { el.classList.add('is-in'); };
-  if (!('IntersectionObserver' in window)) { items.forEach(show); return; }
-
-  var order = ['.about__name', '.about__adapt', '.about__count', '.tile--portrait', '.tile--photo', '.case-card', '.about__hook', '.tags'];
-  var step = 0.08;
-  var desktop = !window.matchMedia('(max-width: 1000px), (max-aspect-ratio: 7/5)').matches;
-
-  if (desktop) {
-    order.forEach(function (sel, n) {
-      var el = about.querySelector(sel);
-      if (!el) return;
-      el.style.setProperty('--d', (n * step).toFixed(2) + 's');
-    });
-    var io = new IntersectionObserver(function (entries) {
-      if (entries[0].isIntersecting) { items.forEach(show); io.disconnect(); }
-    }, { threshold: 0.33 });
-    io.observe(about);
-  } else {
-    var io2 = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting) { show(e.target); io2.unobserve(e.target); } });
-    }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
-    items.forEach(function (el) { io2.observe(el); });
-  }
 })();
 
 /* Параллакс в духе Osmo: слоям с data-parallax="layer" внутри data-parallax="trigger"
@@ -417,6 +383,11 @@ document.documentElement.classList.replace('no-js', 'js');
   var apply = function () { ring.style.transform = 'translateZ(' + (-radius) + 'px) rotateY(' + rotY + 'deg)'; };
 
   var tick = function (now) {
+    if (!visible) { raf = 0; return; }
+    if (!drag.active && (window.isScrolling() || (last && now - last < 31))) {
+      raf = requestAnimationFrame(tick);
+      return;
+    }
     var dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
     last = now;
     if (!drag.active) {
@@ -938,7 +909,7 @@ document.documentElement.classList.replace('no-js', 'js');
         light = active.classList.contains('is-grid');
         selector = light ? '.nowg__gtitle' : '.story__title';
       } else {
-        light = active.id === 'works' || active.id === 'contact';
+        light = active.id === 'works';
       }
       var title = selector && active.querySelector(selector);
       if (!ink && title) ink = getComputedStyle(title).color;
@@ -1066,12 +1037,31 @@ document.documentElement.classList.replace('no-js', 'js');
   secs.forEach(function (s) { io.observe(s); });
   /* анимация могла запуститься с задержкой, когда блок уже ушёл с экрана, — подбираем и её */
   setInterval(function () {
-    secs.forEach(function (s) {
-      if (!s.classList.contains('is-off')) return;
-      var more = infiniteIn(s);
-      if (!more.length) return;
-      more.forEach(function (t) { t.pause(); });
-      s._sleep = (s._sleep || []).concat(more);
+    if (document.hidden || !window.gsap) return;
+    var offscreen = secs.filter(function (section) { return section.classList.contains('is-off'); });
+    window.gsap.globalTimeline.getChildren(true, true, true).forEach(function (tween) {
+      if (tween.repeat() !== -1 || tween.paused() || !tween.isActive()) return;
+      var target = tween.targets && tween.targets()[0];
+      if (!(target instanceof Element)) return;
+      var section = offscreen.find(function (item) { return item.contains(target); });
+      if (!section) return;
+      tween.pause();
+      (section._sleep ||= []).push(tween);
     });
   }, 1500);
+})();
+
+/* Программный WebGL отнимает время у прокрутки. Определяем его один раз при входе в 3D-раздел. */
+window.portfolioHasFast3D = (function () {
+  var cached;
+  return function () {
+    if (cached !== undefined) return cached;
+    var canvas = document.createElement('canvas');
+    var gl = canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+    if (!gl) return (cached = false);
+    var info = gl.getExtension('WEBGL_debug_renderer_info');
+    var renderer = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return (cached = !/swiftshader|llvmpipe|softpipe|software|basic render|warp rasterizer/i.test(renderer));
+  };
 })();
