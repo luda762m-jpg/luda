@@ -79,6 +79,7 @@
 .site-footer__grid a:hover, .site-footer__bottom a:hover { text-decoration: underline; text-underline-offset: .22em; }
 .site-footer a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .site-footer__wordmark {
+  text-align: end;
   margin: 0 0 clamp(20px, 2.6vw, 48px);
   color: transparent;
   -webkit-text-stroke: 1px rgb(26 44 48 / .38);
