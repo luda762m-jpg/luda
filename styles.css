@@ -1539,3 +1539,18 @@ a { color: inherit; text-decoration: none; }
 .apx__book.is-flat .nb-bind, .apx__book.is-flat .nb-leaf { display: none; }
 
 .story.no-gl .rt .ch, .show:has(.show__stage.is-flat) .rt .ch { opacity: 1; }
+/* Горизонтальная галерея вместо 3D-кольца при программном рендеринге. */
+.works__stage.is-flat { cursor: auto; perspective: none; touch-action: auto; }
+.works__stage.is-flat .works__tilt { width: 100%; transform: none; translate: none !important; }
+.works__stage.is-flat .works__ring {
+  width: 100%; height: auto !important; display: flex; gap: clamp(12px, 1.4vw, 22px);
+  overflow-x: auto; padding: 8px 0 16px; transform: none !important;
+  scroll-snap-type: x proximity; transform-style: flat; will-change: auto;
+}
+.works__stage.is-flat .works__item {
+  position: relative; flex: 0 0 auto; width: clamp(150px, 23vw, 330px) !important;
+  height: clamp(140px, 25vh, 300px); margin: 0 !important;
+  transform: none !important; scroll-snap-align: start;
+}
+.works__stage.is-flat .works__face { object-fit: contain; }
+.works__stage.is-flat .works__back { display: none; }

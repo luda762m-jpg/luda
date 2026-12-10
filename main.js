@@ -282,7 +282,7 @@ document.documentElement.classList.replace('no-js', 'js');
 
   var SPEED = 1.5, SENSITIVITY = 5, GAP = 0.34; // 9° в секунду — полный оборот за 40 секунд; зазор — доля высоты плашки
   var degPerSec = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : SPEED * 6;
-  var radius = 0, rotY = 0, vel = 0, last = 0, raf = 0, visible = false;
+  var radius = 0, rotY = 0, vel = 0, last = 0, raf = 0, visible = false, flat = false;
   var drag = { active: false, x: 0, y: 0, decided: false, horizontal: false };
   var ratios = Array.prototype.map.call(items, function (el) { return parseFloat(el.getAttribute('data-ratio')) || 0.75; });
 
@@ -354,6 +354,7 @@ document.documentElement.classList.replace('no-js', 'js');
 
   /* Подбор высоты плашек: кольцо целиком помещается между полями и по высоте сцены */
   var layout = function () {
+    if (flat) return;
     var availW = stage.clientWidth, availH = stage.clientHeight;
     /* на телефоне кольцо целиком было бы крошечным — там оно шире экрана, видны 3–4 передние работы */
     var spread = stage.clientWidth < 700 ? 2.4 : 1;
@@ -401,6 +402,7 @@ document.documentElement.classList.replace('no-js', 'js');
 
   /* тянем по горизонтали; вертикальное движение пальца оставляем прокрутке страницы */
   stage.addEventListener('pointerdown', function (e) {
+    if (flat) return;
     drag = { active: true, x: e.clientX, y: e.clientY, decided: e.pointerType === 'mouse', horizontal: e.pointerType === 'mouse' };
     vel = 0;
     if (drag.horizontal) { stage.setPointerCapture(e.pointerId); stage.classList.add('is-dragging'); }
@@ -428,10 +430,20 @@ document.documentElement.classList.replace('no-js', 'js');
   layout();
   window.addEventListener('resize', layout);
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (entries) {
+    var wheelObserver = new IntersectionObserver(function (entries) {
       visible = entries[0].isIntersecting;
-      if (visible) start();
-    }, { rootMargin: '100px' }).observe(stage);
+      if (!visible) return;
+      if (window.portfolioHasFast3D?.() === false) {
+        flat = true;
+        stage.classList.add('is-flat');
+        ring.tabIndex = 0;
+        ring.setAttribute('aria-label', 'Работы, горизонтальная галерея');
+        wheelObserver.disconnect();
+        return;
+      }
+      start();
+    }, { rootMargin: '100px' });
+    wheelObserver.observe(stage);
   } else { visible = true; start(); }
 })();
 
