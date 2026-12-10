@@ -38,7 +38,7 @@ function init() {
   const PAGES = 1 + LEAD + 2 * scenes.length + TAIL;
 
   /* цвета: бумага — тёплая молочная, заголовки — медь, текст — глубокая бирюза */
-  const PAPER = '#FBF7F0', INK = '#1A2C30', ACCENT = '#A9502C', SOFT = '#6A5F51';
+  const PAPER = '#FBF7F0', INK = '#1A2C30', SOFT = '#6A5F51';
   const FONT = '"Studio Script", "Great Vibes", cursive';
   const HOLE_Y = [0.2, 0.8], HOLE_X = 0.085;                 // отверстия под кольца: доля высоты и отступ от корешка
 
@@ -171,7 +171,7 @@ function init() {
     if (stacked) sprig(ctx, PW * 0.64, PH * 0.9, PW * 0.88, PH * 0.73, 1.1); else sprig(ctx, PW * 0.56, PH * 0.9, PW * 0.84, PH * 0.68, 1.3);
     const maxW = PW - M * 2 - PW * 0.04, size = PW * 0.115;
     let y = PH * (stacked ? 0.27 : 0.3);
-    y = text(ctx, s.phrase, { x: M, y, maxW, size, color: ACCENT, lh: 1.08 });
+    y = text(ctx, s.phrase, { x: M, y, maxW, size, color: INK, lh: 1.08 });
     ctx.font = `400 ${size}px ${FONT}`;
     const lines = wrap(ctx, s.phrase, maxW), lw = Math.min(maxW, ctx.measureText(lines[lines.length - 1]).width);
     underline(ctx, M, y + size * 0.3, lw * 0.92, TAPE[i % 4], i);
@@ -186,7 +186,7 @@ function init() {
     ctx.font = `400 ${size}px ${FONT}`;
     const lw = ctx.measureText(s.label).width;
     marker(ctx, PW * 0.15, PH * LAB_Y - size * 0.62, lw + PW * 0.03, size * 0.72, MARK[i % 4]);
-    text(ctx, s.label, { x: PW * 0.16, y: PH * LAB_Y, maxW: PW * 0.74, size, color: ACCENT });
+    text(ctx, s.label, { x: PW * 0.16, y: PH * LAB_Y, maxW: PW * 0.74, size, color: INK });
     /* стрелка-пометка от рисунка к решению */
     arrow(ctx, PW * 0.1, PH * (SOL_Y - 0.1), PW * 0.135, PH * (SOL_Y - 0.025), '#6F7B74');
     text(ctx, s.solution, { x: PW * 0.16, y: PH * SOL_Y, maxW: PW * 0.72, size: PW * SOL_S, color: INK, lh: 1.25 });

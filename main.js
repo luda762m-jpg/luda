@@ -483,9 +483,9 @@ document.documentElement.classList.replace('no-js', 'js');
   var sceneOf = function (s) { return s; };
   /* у каждой сцены своя пара цветов: фон блока и текст */
   var THEMES = [
-    { bg: '#A1998F', ink: '#182C31' },
-    { bg: '#C8BDAB', ink: '#182C31' },
-    { bg: '#6F7B74', ink: '#F1ECE4' },
+    { bg: '#A1998F', ink: '#1A2C30' },
+    { bg: '#C8BDAB', ink: '#1A2C30' },
+    { bg: '#6F7B74', ink: '#E8DCC8' },
     { bg: '#1A2C30', ink: '#E8DCC8' }
   ];
   var theme = function (i) { return THEMES[i % THEMES.length]; };
@@ -588,7 +588,7 @@ document.documentElement.classList.replace('no-js', 'js');
   if (!window.matchMedia('(max-width: 1000px), (max-aspect-ratio: 7/5)').matches) return;
   var ctx = canvas.getContext('2d');
   var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-  var color = '', W = 0, H = 0, padX = 0, padY = 0, targets = [], parts = [], raf = 0, calm = 0, started = false, scale = 1;
+  var W = 0, H = 0, padX = 0, padY = 0, targets = [], parts = [], raf = 0, calm = 0, started = false, scale = 1;
   var MAX = 1100; // меньше частиц — легче для телефона, надпись так же читается
 
   var rand = function (a, b) { return a + Math.random() * (b - a); };
@@ -649,7 +649,8 @@ document.documentElement.classList.replace('no-js', 'js');
     ctx.globalCompositeOperation = 'source-over';
     var moving = 0;
     /* все штрихи — одним путём и одной заливкой: в десятки раз меньше работы для браузера */
-    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineCap = 'round'; ctx.lineWidth = 1.2 * Math.max(0.6, scale);
+    var ink = section.style.getPropertyValue('--ink') || getComputedStyle(section).color;
+    ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineCap = 'round'; ctx.lineWidth = 1.2 * Math.max(0.6, scale);
     ctx.globalAlpha = 0.55;
     ctx.beginPath();
     for (var i = 0; i < parts.length; i++) {
@@ -673,6 +674,9 @@ document.documentElement.classList.replace('no-js', 'js');
     ctx.globalAlpha = 0.9;
     for (var q = 0; q < parts.length; q++) { var pp = parts[q]; ctx.fillRect(pp.x - pp.size * 0.5, pp.y - pp.size * 0.5, pp.size, pp.size); }
     ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'source-over';
     /* собрались — проявляем настоящий текст и гасим частицы */
     calm = moving < parts.length * 0.03 ? calm + 1 : 0;
     if (calm > 12) {
@@ -685,7 +689,6 @@ document.documentElement.classList.replace('no-js', 'js');
   };
 
   var run = function () {
-    color = getComputedStyle(section).color; // цвет читаем один раз за запуск, а не каждый кадр
     canvas.style.opacity = '1';
     title.classList.add('is-particles');
     calm = 0;
@@ -701,8 +704,6 @@ document.documentElement.classList.replace('no-js', 'js');
       p.vx = Math.cos(a) * f; p.vy = Math.sin(a) * f;
     });
     run();
-    setTimeout(function () { color = getComputedStyle(section).color; }, 600);
-    setTimeout(function () { color = getComputedStyle(section).color; }, 1150);
   };
 
   var start = function () {
@@ -744,7 +745,7 @@ document.documentElement.classList.replace('no-js', 'js');
   var stacked = window.matchMedia('(max-width: 1000px), (max-aspect-ratio: 7/5)');
   var ctx = canvas.getContext('2d');
   var dpr = 1; // фон полупрозрачный — чёткость ретины не нужна, а нагрузка вчетверо меньше
-  var W = 0, H = 0, parts = [], targets = [], raf = 0, visible = false, built = false, color = '', tick = 0;
+  var W = 0, H = 0, parts = [], targets = [], raf = 0, visible = false, built = false, tick = 0;
   var MAX = 1300;
   var rand = function (a, b) { return a + Math.random() * (b - a); };
 
@@ -792,12 +793,12 @@ document.documentElement.classList.replace('no-js', 'js');
     raf = visible ? requestAnimationFrame(frame) : 0;
     /* фон рисуем каждый третий кадр — глазу незаметно, процессору втрое легче */
     if (tick++ % 3 !== 0 || window.isScrolling()) return;   // ~20 кадров в секунду и пауза на время прокрутки
-    if (tick % 40 === 0 || !color) color = getComputedStyle(section).color;
     ctx.globalCompositeOperation = 'destination-out';
     ctx.fillStyle = 'rgba(0,0,0,0.35)';
     ctx.fillRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'source-over';
-    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineCap = 'round'; ctx.lineWidth = 1.4 * W / 1920;
+    var ink = section.style.getPropertyValue('--ink') || getComputedStyle(section).color;
+    ctx.strokeStyle = ink; ctx.fillStyle = ink; ctx.lineCap = 'round'; ctx.lineWidth = 1.4 * W / 1920;
     ctx.globalAlpha = 0.6;
     ctx.beginPath();
     for (var i = 0; i < parts.length; i++) {
@@ -821,6 +822,9 @@ document.documentElement.classList.replace('no-js', 'js');
     ctx.globalAlpha = 0.85;
     for (var q = 0; q < parts.length; q++) { var pp = parts[q]; ctx.fillRect(pp.x - pp.size * 0.6, pp.y - pp.size * 0.6, pp.size * 1.2, pp.size * 1.2); }
     ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-in';
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'source-over';
   };
   var start = function () {
     if (stacked.matches) return;
@@ -832,8 +836,6 @@ document.documentElement.classList.replace('no-js', 'js');
     if (!built || stacked.matches) return;
     var s = W / 1920;
     parts.forEach(function (p) { var a = rand(0, 6.283), f = rand(10, 30) * s; p.vx = Math.cos(a) * f; p.vy = Math.sin(a) * f; });
-    setTimeout(function () { color = getComputedStyle(section).color; }, 600);
-    setTimeout(function () { color = getComputedStyle(section).color; }, 1150);
   };
 
   var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();

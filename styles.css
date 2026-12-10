@@ -443,14 +443,14 @@ a { color: inherit; text-decoration: none; }
   height: 100svh; min-height: calc(1080 * var(--u) + var(--sb)); padding-bottom: var(--sb);
   display: flex; align-items: center; justify-content: center;
   /* цвета меняются вместе со сценой (скрипт плавно переводит переменные) */
-  --bg: #A1998F; --ink: #182C31;
+  --bg: #A1998F; --ink: #1A2C30;
   background: var(--bg); color: var(--ink);
 }
 .approach__frame { position: relative; flex: none; width: calc(1920 * var(--u)); height: calc(1080 * var(--u)); }
 /* заголовок: рукописная «М» Good Vibes Pro 96 + Inter Medium 77 прописными */
-/* компьютер: заголовок того же размера, в полутоне, по одной левой линии с текстами ниже */
+/* Заголовок использует тот же цвет, что и остальные тексты разворота. */
 .approach__title {
-  position: absolute; left: calc(781 * var(--u)); top: 50%; transform: translateY(-50%); z-index: 0; opacity: .45; white-space: nowrap; margin: 0; /* левый край — по линии «Я работаю иначе» и стрелок */
+  position: absolute; left: calc(781 * var(--u)); top: 50%; transform: translateY(-50%); z-index: 0; white-space: nowrap; margin: 0; /* левый край — по линии «Я работаю иначе» и стрелок */
   font-weight: 500; font-size: calc(77 * var(--u)); line-height: 1.1; letter-spacing: -.02em; text-transform: uppercase; color: var(--ink);
 }
 /* крупная надпись из частиц на заднем плане (только компьютер) */
@@ -1548,7 +1548,7 @@ a { color: inherit; text-decoration: none; }
   .apx__answer-sub .apx__line + .apx__line::before { content: " "; }
   .apx__answer-head { font-size: calc(60 * var(--u)); line-height: 1.02; letter-spacing: -.035em; white-space: nowrap; }
   .apx__answer-head .cap { font-size: 1.45em; }
-  .apx__answer-sub { width: auto; white-space: nowrap; font-weight: 400; font-size: calc(20 * var(--u)); line-height: 1.22; letter-spacing: -.02em; opacity: .78; }
+  .apx__answer-sub { width: auto; white-space: nowrap; font-weight: 400; font-size: calc(20 * var(--u)); line-height: 1.22; letter-spacing: -.02em; }
 }
 /* телефон: «Мой подход» → портрет рядом с «Я работаю иначе» → блокнот → стрелки */
 @media (max-width: 1000px), (max-aspect-ratio: 7/5) {
