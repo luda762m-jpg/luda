@@ -151,7 +151,7 @@ async function init() {
   const stacked = window.matchMedia('(max-width: 1000px), (max-aspect-ratio: 7/5)').matches;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if (window.portfolioHasFast3D?.() === false) { section.classList.add('no-gl'); return; }
+  if ((await window.portfolioHasFast3D?.()) === false) { section.classList.add('no-gl'); return; }
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });

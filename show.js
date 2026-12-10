@@ -17,7 +17,7 @@ if (sec && gsap) {
   approach.observe(sec);
 }
 
-function init() {
+async function init() {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let QUINT = 'im-quint-inout', QUART = 'im-quart-inout';
   if (window.CustomEase) {
@@ -119,7 +119,7 @@ function init() {
   const stage = sec.querySelector('.show__stage');
   const canvas = sec.querySelector('.show__canvas');
   let renderer = null;
-  try { if (window.portfolioHasFast3D?.() !== false) renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { renderer = null; }
+  try { if ((await window.portfolioHasFast3D?.()) !== false) renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { renderer = null; }
   if (!renderer) {                                        // без WebGL — просто первая работа картинкой
     stage.classList.add('is-flat');
     const image = new Image();
@@ -477,10 +477,7 @@ function init() {
   const warm = () => {
     if (warmed || started) return;
     warmed = true;
-    renderer.compile(scene, camera);
-    renderer.initTexture(gridTex);
-    scene.traverse((o) => { if (o.material && o.material.map) renderer.initTexture(o.material.map); });
-    renderer.render(scene, camera);
+    if (renderer.compileAsync) renderer.compileAsync(scene, camera).catch(() => {});
   };
   const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
   idle(warm);

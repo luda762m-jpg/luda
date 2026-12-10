@@ -282,7 +282,7 @@ document.documentElement.classList.replace('no-js', 'js');
 
   var SPEED = 1.5, SENSITIVITY = 5, GAP = 0.34; // 9° в секунду — полный оборот за 40 секунд; зазор — доля высоты плашки
   var degPerSec = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : SPEED * 6;
-  var radius = 0, rotY = 0, vel = 0, last = 0, raf = 0, visible = false, flat = false;
+  var radius = 0, rotY = 0, vel = 0, last = 0, raf = 0, visible = false, flat = false, checked = false;
   var drag = { active: false, x: 0, y: 0, decided: false, horizontal: false };
   var ratios = Array.prototype.map.call(items, function (el) { return parseFloat(el.getAttribute('data-ratio')) || 0.75; });
 
@@ -430,18 +430,21 @@ document.documentElement.classList.replace('no-js', 'js');
   layout();
   window.addEventListener('resize', layout);
   if ('IntersectionObserver' in window) {
-    var wheelObserver = new IntersectionObserver(function (entries) {
+    var wheelObserver = new IntersectionObserver(async function (entries) {
       visible = entries[0].isIntersecting;
-      if (!visible) return;
-      if (window.portfolioHasFast3D?.() === false) {
-        flat = true;
-        stage.classList.add('is-flat');
-        ring.tabIndex = 0;
-        ring.setAttribute('aria-label', 'Работы, горизонтальная галерея');
-        wheelObserver.disconnect();
-        return;
+      if (!visible || flat) return;
+      if (!checked) {
+        flat = (await window.portfolioHasFast3D()) === false;
+        checked = true;
+        if (flat) {
+          stage.classList.add('is-flat');
+          ring.tabIndex = 0;
+          ring.setAttribute('aria-label', 'Работы, горизонтальная галерея');
+          wheelObserver.disconnect();
+          return;
+        }
       }
-      start();
+      if (visible) start();
     }, { rootMargin: '100px' });
     wheelObserver.observe(stage);
   } else { visible = true; start(); }
@@ -1063,17 +1066,24 @@ document.documentElement.classList.replace('no-js', 'js');
   }, 1500);
 })();
 
-/* Программный WebGL отнимает время у прокрутки. Определяем его один раз при входе в 3D-раздел. */
+/* Проверка программного WebGL в воркере не блокирует прокрутку. */
 window.portfolioHasFast3D = (function () {
   var cached;
+  var source = document.currentScript.src;
   return function () {
-    if (cached !== undefined) return cached;
-    var canvas = document.createElement('canvas');
-    var gl = canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: true });
-    if (!gl) return (cached = false);
-    var info = gl.getExtension('WEBGL_debug_renderer_info');
-    var renderer = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return (cached = !/swiftshader|llvmpipe|softpipe|software|basic render|warp rasterizer/i.test(renderer));
+    if (cached) return cached;
+    cached = new Promise(function (resolve) {
+      if (!window.OffscreenCanvas || !window.Worker) { resolve(true); return; }
+      var worker = new Worker(new URL('gpu-check.js?v=1', source));
+      var finish = function (fast) {
+        clearTimeout(timeout);
+        worker.terminate();
+        resolve(fast);
+      };
+      var timeout = setTimeout(function () { finish(false); }, 1300);
+      worker.onmessage = function (event) { finish(event.data === true); };
+      worker.onerror = function () { finish(false); };
+    }).catch(function () { return false; });
+    return cached;
   };
 })();

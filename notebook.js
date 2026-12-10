@@ -596,8 +596,8 @@ function init() {
     view.scene.add(ringGroup);
     book.needsRender = true;
   };
-  const start = () => {
-    flat = window.portfolioHasFast3D?.() === false;
+  const start = async () => {
+    flat = (await window.portfolioHasFast3D?.()) === false;
     if (flat || stacked) { flatStart(); return; }
     build();
     book = new LeafThrough(host, {
