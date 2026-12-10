@@ -1586,33 +1586,19 @@ a { color: inherit; text-decoration: none; }
 .works__note, .final__sub, .nowg__cap { color: rgba(26, 44, 48, .8); }
 .final__sub.final__ln.is-light { color: #BDB7B1; }
 
-/* Точки блокнота: вертикальный ряд как в галерее, под блокнотом на телефоне. */
-.apx__dots {
-  position: absolute; z-index: 3; left: calc(1160 * var(--u)); top: calc(665 * var(--u));
-  display: flex; flex-direction: column; align-items: center;
-  color: var(--ink);
+/* Горизонтальная навигация под блокнотом использует точки галереи. */
+#approach .apx__dots {
+  display: flex; justify-content: center; align-items: flex-start;
 }
 .apx__dot {
-  display: grid; place-items: center; width: 44px; height: 28px;
-  padding: 0; border: 0; background: none; color: inherit; cursor: pointer;
+  display: grid; place-items: center; width: 44px; height: 44px;
+  padding: 0; border: 0; background: none; cursor: pointer;
 }
-.apx__dot::before {
-  content: ""; width: 9px; height: 9px;
-  border: 1px solid currentColor; border-radius: 99px; opacity: .8;
-  transition: height .4s var(--ease), width .4s var(--ease), background-color .4s;
-}
-.apx__dot[aria-current="true"]::before { height: 24px; background: currentColor; opacity: 1; }
-.apx__dot:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; border-radius: 8px; }
+.apx__dot .dg__dot { display: block; transform: rotate(90deg); }
+.apx__dot:focus-visible { outline: 2px solid #E8DCC8; outline-offset: -2px; border-radius: 8px; }
 @media (max-width: 1000px), (max-aspect-ratio: 7/5) {
-  #approach .apx__nav { width: 176px; height: 44px; align-self: start; justify-self: center; }
-  #approach .apx__count { bottom: 20px; }
-  .apx__dots {
-    position: relative; left: auto; top: auto; grid-area: nav;
-    flex-direction: row; justify-self: center; align-self: start; margin-top: 21px;
-  }
-  .apx__dot { height: 44px; }
-  .apx__dot[aria-current="true"]::before { width: 24px; height: 9px; }
+  #approach .apx__dots { width: 176px; height: 44px; align-self: start; justify-self: center; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .apx__dot::before { transition: none; }
+  .apx__dot .dg__dot { transition: none; }
 }

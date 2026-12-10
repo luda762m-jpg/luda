@@ -466,7 +466,7 @@ document.documentElement.classList.replace('no-js', 'js');
 
 /* Четвёртый блок «Мой подход»: блокнот на кольцах (notebook.js). Каждая сцена — разворот блокнота;
    сцены сменяются перелистыванием страниц. Вместе со сценой плавно меняются цвета блока, заголовок из частиц
-   и счётчик. Точки открывают выбранный разворот, клик по странице листает блокнот.
+   и активная точка. Точки открывают выбранный разворот, клик по странице листает блокнот.
    Автоперелистывание при наведении на блокнот или точки приостанавливается. */
 (function () {
   'use strict';
@@ -476,7 +476,6 @@ document.documentElement.classList.replace('no-js', 'js');
   var stacked = window.matchMedia('(max-width: 1000px), (max-aspect-ratio: 7/5)').matches;
   var frame = root.closest('.approach__frame');
   var section = root.closest('.approach');
-  var cur = frame.querySelector('.apx__cur');
   var dots = frame.querySelectorAll('.apx__dot');
   var bookEl = root.querySelector('[data-book]');
   var SCENES = root.querySelectorAll('.apx__scene').length || 4;
@@ -507,8 +506,8 @@ document.documentElement.classList.replace('no-js', 'js');
       gsap.to(section, { '--bg': theme(sc).bg, '--ink': theme(sc).ink, duration: reduce ? 0.01 : 1.1, ease: 'power2.inOut' });
       if (window.approachTitleReform) window.approachTitleReform(); /* заголовок из частиц пересобирается новым цветом */
       if (window.approachBgReform) window.approachBgReform();
-      if (cur) cur.textContent = String(sc + 1).padStart(2, '0');
       dots.forEach(function (dot, i) {
+        dot.firstElementChild.classList.toggle('is-on', i === sc);
         if (i === sc) dot.setAttribute('aria-current', 'true');
         else dot.removeAttribute('aria-current');
       });
