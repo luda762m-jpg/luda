@@ -322,7 +322,6 @@ function init() {
   /* кубик Рубика из фирменных цветов: сам поворачивает слои с упругим доводом и медленно вращается */
   const rubik = () => {
     const S = Math.round(Math.min(AREA.w, AREA.h));
-    if (flat) return { enter() {}, tick() {}, draw() {} };
     let renderer = null;
     try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); } catch (e) { return { enter() {}, tick() {}, draw() {} }; }
     renderer.setPixelRatio(1); renderer.setSize(S, S, false); renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -460,7 +459,6 @@ function init() {
       paint();
       return { L, R, anim, paint };
     });
-    if (flat) return;
     /* порядок: обложка, чистые листы, развороты сцен, чистые листы. Левая страница разворота — нечётная */
     pages = [];
     for (let p = 0; p < PAGES; p++) {
@@ -596,9 +594,31 @@ function init() {
     view.scene.add(ringGroup);
     book.needsRender = true;
   };
+  const showLite = (index) => {
+    const spread = host.querySelector('.nb-pad');
+    if (!spread) return;
+    const scene = scenes[index];
+    const fields = [scene.phrase, scene.note, scene.label, scene.solution];
+    spread.querySelectorAll('strong, p').forEach((element, i) => { element.textContent = fields[i]; });
+  };
   const start = async () => {
     flat = (await window.portfolioHasFast3D?.()) === false;
-    if (flat || stacked) { flatStart(); return; }
+    if (flat) {
+      host.classList.add('is-flat', 'nb-lite');
+      const spread = document.createElement('div');
+      spread.className = 'nb-pad';
+      for (let i = 0; i < 2; i++) {
+        const page = document.createElement('div');
+        page.className = 'nb-lite__paper';
+        page.append(document.createElement('strong'), document.createElement('p'));
+        spread.append(page);
+      }
+      host.replaceChildren(spread);
+      showLite(step);
+      section.classList.add('is-book-ready');
+      return;
+    }
+    if (stacked) { flatStart(); return; }
     build();
     book = new LeafThrough(host, {
       pages,
@@ -625,7 +645,8 @@ function init() {
   window.approachBook = {
     show(st) {
       step = st;
-      if (flat || stacked) flatShow(st);
+      if (flat) showLite(st);
+      else if (stacked) flatShow(st);
       if (book) book.goTo(pageOfStep(st), { animate: !reduce });
       setStack(sceneOf(st));
       /* пока лист переворачивается, кольца прячутся — лист проходит сквозь них */
