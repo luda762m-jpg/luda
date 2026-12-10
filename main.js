@@ -466,8 +466,8 @@ document.documentElement.classList.replace('no-js', 'js');
 
 /* Четвёртый блок «Мой подход»: блокнот на кольцах (notebook.js). Каждая сцена — разворот блокнота;
    сцены сменяются перелистыванием страниц. Вместе со сценой плавно меняются цвета блока, заголовок из частиц
-   и активная точка. Точки открывают выбранный разворот, клик по странице листает блокнот.
-   Автоперелистывание при наведении на блокнот или точки приостанавливается. */
+   и счётчик. Развороты листаются сами каждые 6,5 секунды (курсор над блокнотом — пауза); стрелки и клик по правой странице — дальше,
+   по левой — назад. Телефон: разворот сверху вниз (что не так — на кольцах — как решаю я), листается сам, стрелками и касанием. */
 (function () {
   'use strict';
   var root = document.querySelector('[data-approach]');
@@ -476,7 +476,7 @@ document.documentElement.classList.replace('no-js', 'js');
   var stacked = window.matchMedia('(max-width: 1000px), (max-aspect-ratio: 7/5)').matches;
   var frame = root.closest('.approach__frame');
   var section = root.closest('.approach');
-  var dots = frame.querySelectorAll('.apx__dot');
+  var cur = frame.querySelector('.apx__cur');
   var bookEl = root.querySelector('[data-book]');
   var SCENES = root.querySelectorAll('.apx__scene').length || 4;
   var STEPS = SCENES;                                        // шаг — разворот (сцена) и на компьютере, и на телефоне
@@ -506,11 +506,7 @@ document.documentElement.classList.replace('no-js', 'js');
       gsap.to(section, { '--bg': theme(sc).bg, '--ink': theme(sc).ink, duration: reduce ? 0.01 : 1.1, ease: 'power2.inOut' });
       if (window.approachTitleReform) window.approachTitleReform(); /* заголовок из частиц пересобирается новым цветом */
       if (window.approachBgReform) window.approachBgReform();
-      dots.forEach(function (dot, i) {
-        dot.firstElementChild.classList.toggle('is-on', i === sc);
-        if (i === sc) dot.setAttribute('aria-current', 'true');
-        else dot.removeAttribute('aria-current');
-      });
+      if (cur) cur.textContent = String(sc + 1).padStart(2, '0');
     }
     /* лист переворачивается около секунды — до этого новую смену не начинаем */
     setTimeout(function () {
@@ -520,14 +516,8 @@ document.documentElement.classList.replace('no-js', 'js');
   };
 
   var nav = function (dir) { go(dir); restart(); };
-  dots.forEach(function (dot, i) {
-    dot.addEventListener('click', function () { nav(i - step); });
-  });
-  var dotsBox = frame.querySelector('.apx__dots');
-  if (dotsBox) {
-    dotsBox.addEventListener('mouseenter', function () { over = true; });
-    dotsBox.addEventListener('mouseleave', function () { over = false; });
-  }
+  frame.querySelector('.js-next').addEventListener('click', function () { nav(1); });
+  frame.querySelector('.js-prev').addEventListener('click', function () { nav(-1); });
   /* клик по блокноту: правая половина — дальше, левая — назад (на телефоне — всегда дальше) */
   if (bookEl) {
     bookEl.addEventListener('click', function (e) {
@@ -544,7 +534,7 @@ document.documentElement.classList.replace('no-js', 'js');
 
   var timer = 0;
   /* развороты листаются сами — каждые 3,5 секунды, пока блок на экране; курсор над блокнотом — ждём.
-     После выбора разворота отсчёт начинается заново */
+     Стрелки и клик по странице листают сразу, после них отсчёт начинается заново */
   var restart = function () { clearInterval(timer); timer = setInterval(function () { if (inView && !over && !reduce && !document.hidden) go(1); }, 3500); };
   if ('IntersectionObserver' in window) {
     var answer = frame.querySelector('.apx__answer');

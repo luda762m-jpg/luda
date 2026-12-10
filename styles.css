@@ -1256,16 +1256,10 @@ a { color: inherit; text-decoration: none; }
 .dg__arrow--prev:hover { transform: scaleX(-1) translateX(calc(6 * var(--u))); }
 .dg__arrow:focus-visible, .dg__close:focus-visible { outline: 2px solid #C9A27A; outline-offset: 4px; }
 /* точки — справа вверху, вертикально; текущая вытянута, как в блоке «Сайты» */
-.dg__dots, .apx__dots {
-  --dot-unit: min(calc(100vw / 1920), calc(100svh / 1080));
-  --dot-size: calc(10 * var(--dot-unit));
-  --dot-active: calc(30 * var(--dot-unit));
-  --dot-gap: calc(12 * var(--dot-unit));
-}
-.dg__dots { position: absolute; z-index: 5; right: calc(60 * var(--u)); top: calc(150 * var(--u)); display: flex; flex-direction: column; align-items: center; gap: var(--dot-gap); }
-.dg__dot { width: var(--dot-size); height: var(--dot-size); padding: 0; border: 1px solid rgba(232, 220, 200, .7); border-radius: 99px; background: transparent; cursor: pointer; transition: height .5s var(--ease), background-color .4s, border-color .4s; }
+.dg__dots { position: absolute; z-index: 5; right: calc(60 * var(--u)); top: calc(150 * var(--u)); display: flex; flex-direction: column; align-items: center; gap: calc(12 * var(--u)); }
+.dg__dot { width: calc(10 * var(--u)); height: calc(10 * var(--u)); padding: 0; border: 1px solid rgba(232, 220, 200, .7); border-radius: 99px; background: transparent; cursor: pointer; transition: height .5s var(--ease), background-color .4s, border-color .4s; }
 .dg__dot:hover { border-color: #E8DCC8; }
-.dg__dot.is-on { height: var(--dot-active); background: #E8DCC8; border-color: #E8DCC8; }
+.dg__dot.is-on { height: calc(30 * var(--u)); background: #E8DCC8; border-color: #E8DCC8; }
 .dg__dot:focus-visible { outline: 2px solid #C9A27A; outline-offset: 4px; }
 .dg--open .dg__dots { opacity: 0; pointer-events: none; }
 /* телефон: работа по центру, подписи под ней, листание пальцем и стрелками */
@@ -1278,8 +1272,8 @@ a { color: inherit; text-decoration: none; }
   .dg__side { display: none; }
   .dg__frame { --mat: 9px; --bevel: 3px; border-radius: 6px; }
   .dg__nav { bottom: 26px; width: 160px; height: 52px; }
-  .dg__dots, .apx__dots { --dot-size: 8px; --dot-active: 22px; --dot-gap: 8px; }
-  .dg__dots { right: 16px; top: 92px; }
+  .dg__dots { right: 16px; top: 92px; gap: 8px; }
+  .dg__dot { width: 8px; height: 8px; } .dg__dot.is-on { height: 22px; }
   .dg__count { bottom: 22px; gap: 8px; }
   .dg__cur { font-size: 26px; } .dg__total { font-size: 14px; } .dg__sep { width: 16px; }
   .dg__arrow { width: 72px; height: 18px; } .dg__arrow--next { left: 86px; }
@@ -1591,27 +1585,3 @@ a { color: inherit; text-decoration: none; }
 .works__title, .final__title, .nowg__gtitle { color: #1A2C30; }
 .works__note, .final__sub, .nowg__cap { color: rgba(26, 44, 48, .8); }
 .final__sub.final__ln.is-light { color: #BDB7B1; }
-
-/* Горизонтальная навигация под блокнотом использует точки галереи. */
-#approach .apx__dots {
-  z-index: 8; display: flex; justify-content: center; align-items: center;
-  gap: var(--dot-gap); height: 44px;
-}
-.apx__dot {
-  display: grid; place-items: center; width: var(--dot-size); height: 44px;
-  transition: width .5s var(--ease);
-  padding: 0; border: 0; background: none; cursor: pointer;
-}
-.apx__dot[aria-current="true"] { width: var(--dot-active); }
-.apx__dot .dg__dot { display: block; transform: rotate(90deg); pointer-events: none; }
-.apx__dot:hover .dg__dot { border-color: #E8DCC8; }
-@media (min-width: 1001px) and (min-aspect-ratio: 7/5) {
-  #approach .apx__dots { top: auto; bottom: 0; }
-}
-.apx__dot:focus-visible { outline: 2px solid #E8DCC8; outline-offset: -2px; border-radius: 8px; }
-@media (max-width: 1000px), (max-aspect-ratio: 7/5) {
-  #approach .apx__dots { width: 176px; height: 44px; align-self: start; justify-self: center; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .apx__dot, .apx__dot .dg__dot { transition: none; }
-}
