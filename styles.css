@@ -145,12 +145,15 @@ a { color: inherit; text-decoration: none; }
 /* ===== Второй блок по макету «п-р 19»: фон #1A2C30 → #070F10 ===== */
 /* Блок подгоняется под окно целиком: единица — меньшая из ширины и высоты,
    кадр 1920 × 1080 по центру, фон — на всю ширину */
+.about, #portfolio-case {
+  --about-fade: calc(568 * min(calc(100vw / 1920), calc(100svh / 1080)));
+  background: linear-gradient(180deg, #1A2C30 0, #070F10 var(--about-fade), #070F10 100%);
+}
 .about {
   --u: min(calc(100vw / 1920), calc(100svh / 1080));
   position: relative; overflow: hidden;
   height: 100svh; min-height: calc(1080 * var(--u));
   display: flex; align-items: center; justify-content: center;
-  background: linear-gradient(180deg, #1A2C30 0, #070F10 calc(568 * var(--u)), #070F10 100%);
   color: #BDB7B1; /* все светлые тексты сайта — один цвет, как надпись на главной */
 }
 
@@ -315,10 +318,10 @@ a { color: inherit; text-decoration: none; }
 
 /* Телефон и планшет: блоки друг под другом */
 @media (max-width: 1000px), (max-aspect-ratio: 7/5) {
+  .about, #portfolio-case { --about-fade: 420px; }
   .about {
     --u: 1px; min-height: 0;
     height: auto; padding: 56px 20px 64px;
-    background: linear-gradient(180deg, #1A2C30 0, #070F10 420px, #070F10 100%);
     display: flex; flex-direction: column; gap: 28px; align-items: stretch; justify-content: flex-start;
   }
   .about__frame { display: contents; }
