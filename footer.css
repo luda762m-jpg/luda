@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Wulkan Display Regular";
+  src: url("case-assets/asset-2.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 .site-footer {
   color: #1a2c30;
   background: #e8dcc8;
@@ -41,6 +49,16 @@
   gap: clamp(24px, 3.2vw, 60px);
   padding-block: clamp(32px, 3.4vw, 64px);
 }
+.site-footer__grid .site-footer__logo {
+  --hu: .9px;
+  --hc: #1a2c30;
+  --hc-accent: #a9502c;
+  display: flex;
+  width: fit-content;
+  margin-bottom: 1rem;
+}
+.site-footer__grid .site-footer__logo:hover { text-decoration: none; }
+
 .site-footer__name { margin-bottom: .65rem; font-size: 1.25rem; font-weight: 600; }
 .site-footer__description { line-height: 1.5; }
 .site-footer__grid h3 {
@@ -64,8 +82,9 @@
   margin: 0 0 clamp(20px, 2.6vw, 48px);
   color: transparent;
   -webkit-text-stroke: 1px rgb(26 44 48 / .38);
-  font-size: clamp(2.55rem, 10.1vw, 10rem);
-  font-weight: 600;
+  font-size: clamp(1.7rem, 10.1vw, 10rem);
+  font-family: "Wulkan Display Regular", Georgia, serif;
+  font-weight: 400;
   letter-spacing: -.04em;
   text-transform: uppercase;
   line-height: 1;
