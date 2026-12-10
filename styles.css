@@ -1257,9 +1257,10 @@ a { color: inherit; text-decoration: none; }
 .dg__arrow:focus-visible, .dg__close:focus-visible { outline: 2px solid #C9A27A; outline-offset: 4px; }
 /* точки — справа вверху, вертикально; текущая вытянута, как в блоке «Сайты» */
 .dg__dots, .apx__dots {
-  --dot-size: calc(10 * var(--u));
-  --dot-active: calc(30 * var(--u));
-  --dot-gap: calc(12 * var(--u));
+  --dot-unit: min(calc(100vw / 1920), calc(100svh / 1080));
+  --dot-size: calc(10 * var(--dot-unit));
+  --dot-active: calc(30 * var(--dot-unit));
+  --dot-gap: calc(12 * var(--dot-unit));
 }
 .dg__dots { position: absolute; z-index: 5; right: calc(60 * var(--u)); top: calc(150 * var(--u)); display: flex; flex-direction: column; align-items: center; gap: var(--dot-gap); }
 .dg__dot { width: var(--dot-size); height: var(--dot-size); padding: 0; border: 1px solid rgba(232, 220, 200, .7); border-radius: 99px; background: transparent; cursor: pointer; transition: height .5s var(--ease), background-color .4s, border-color .4s; }
