@@ -1604,9 +1604,8 @@ a { color: inherit; text-decoration: none; }
 }
 .apx__dot[aria-current="true"] { width: var(--dot-active); }
 .apx__dot .dg__dot { display: block; transform: rotate(90deg); pointer-events: none; }
-.apx__dot .dg__dot { border-color: color-mix(in srgb, var(--ink) 70%, transparent); }
-.apx__dot:hover .dg__dot, .apx__dot .dg__dot.is-on { border-color: var(--ink); }
-.apx__dot .dg__dot.is-on { background-color: var(--ink); }
+.apx__dot .dg__dot { color: var(--ink); border-color: currentColor; }
+.apx__dot .dg__dot.is-on { background-color: currentColor; }
 @media (min-width: 1001px) and (min-aspect-ratio: 7/5) {
   #approach .apx__dots { top: auto; bottom: 0; }
 }
