@@ -1,0 +1,29 @@
+:root {
+  --work-preview-radius: min(calc(15 * 100vw / 1920), calc(15 * 100svh / 1080));
+}
+
+@media (max-width: 860px) {
+  :root { --work-preview-radius: 12px; }
+}
+
+.works__face,
+.works__back,
+.case-card__img,
+.nowg__cell img,
+.case__page--shot .case__shot img,
+.case__item img,
+.case__card,
+.talk__cards img,
+.show__flat,
+.dg__frame,
+.dg__pic,
+.sites__face,
+.sites__back,
+.sites__shot,
+.project .face img {
+  border-radius: var(--work-preview-radius);
+}
+
+.depth-track .work {
+  clip-path: inset(1px round var(--work-preview-radius));
+}
