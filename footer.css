@@ -29,6 +29,7 @@
   letter-spacing: -.045em;
   line-height: 1.05;
 }
+.site-footer__intro .cap { margin-inline-end: -.08em; }
 .site-footer__button {
   display: inline-flex;
   align-items: center;
