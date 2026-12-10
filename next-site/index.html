@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Заказать свой сайт — Людмила Иващенко</title>
+  <style>
+    @font-face {
+      font-family: Inter;
+      src: url("../case-assets/asset-3.woff2") format("woff2");
+      font-weight: 100 900;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Good Vibes Pro";
+      src: url("../case-assets/asset-1.ttf") format("truetype");
+      font-weight: 400;
+      font-display: swap;
+    }
+
+    :root {
+      --canvas: #cfc0b1;
+      --ink: #1a2b31;
+      --accent: #df600f;
+      --button-ink: #eee3d8;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--ink);
+      color: var(--ink);
+      font-family: Inter, system-ui, sans-serif;
+    }
+
+    .preview {
+      display: grid;
+      min-height: 100svh;
+      grid-template-columns: minmax(0, 1fr);
+      place-items: center;
+      background: var(--canvas);
+      opacity: .9;
+    }
+
+    .composition {
+      position: relative;
+      width: min(100%, 100svh * 16 / 9);
+      aspect-ratio: 16 / 9;
+      container-type: inline-size;
+    }
+
+    .headline {
+      position: absolute;
+      inset-inline-end: calc(525 * 100% / 1920);
+      inset-block-start: calc(48 * 100% / 1080);
+      margin: 0;
+      font-size: calc(64 * 100cqi / 1920);
+      font-weight: 500;
+      line-height: 1;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .headline__initial {
+      font-family: "Good Vibes Pro", cursive;
+      font-size: 1.5em;
+      font-weight: 400;
+      line-height: .65;
+    }
+
+    .work {
+      position: absolute;
+      inset-inline-start: calc(var(--x) * 100% / 1920);
+      inset-block-start: calc(var(--y) * 100% / 1080);
+      width: calc(var(--width) * 100% / 1920);
+      height: calc(232 * 100% / 1080);
+      clip-path: inset(1px);
+      display: block;
+    }
+
+    .porcelain    { --x: 375;  --y: 556; --width: 413; }
+    .theatre      { --x: 1087; --y: 672; --width: 457; }
+    .burger       { --x: 1126; --y: 293; --width: 413; }
+    .flowers      { --x: 420;  --y: 177; --width: 485; }
+    .furniture    { --x: 60;   --y: 61;  --width: 449; }
+    .photographer { --x: 1408; --y: 177; --width: 451; }
+    .gallery      { --x: 1408; --y: 788; --width: 451; }
+    .nikonov      { --x: 60;   --y: 672; --width: 453; }
+
+    .order {
+      position: absolute;
+      inset-inline-start: calc(782 * 100% / 1920);
+      inset-block-start: calc(494 * 100% / 1080);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: calc(371 * 100cqi / 1920);
+      min-height: calc(93 * 100cqi / 1920);
+      padding: calc(20 * 100cqi / 1920);
+      border-radius: calc(20 * 100cqi / 1920);
+      background: var(--accent);
+      color: var(--button-ink);
+      font-size: calc(28 * 100cqi / 1920);
+      font-weight: 700;
+      text-transform: uppercase;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .order:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+    .caption {
+      position: absolute;
+      inset-inline-start: calc(904.5 * 100% / 1920);
+      inset-block-start: calc(968 * 100% / 1080);
+      width: calc(505 * 100% / 1920);
+      margin: 0;
+      transform: translateX(-50%);
+      font-size: calc(24 * 100cqi / 1920);
+      font-weight: 500;
+      text-align: center;
+      text-transform: lowercase;
+    }
+
+    .depth-track { width: 100%; }
+    .depth-track.is-enabled .preview { overflow: clip; }
+    .depth-track.is-enabled .headline,
+    .depth-track.is-enabled .order,
+    .depth-track.is-enabled .caption { z-index: 20; }
+    .depth-echo { visibility: hidden; }
+    @media (prefers-reduced-motion: reduce) {
+      .depth-echo { display: none; }
+      .work { transform: none !important; opacity: 1 !important; visibility: visible !important; }
+    }
+
+    @media (max-width: 860px) {
+      .preview { align-items: start; }
+
+      .composition {
+        display: grid;
+        width: min(100%, 46rem);
+        aspect-ratio: auto;
+        padding: clamp(1.25rem, 4vw, 2rem);
+        gap: clamp(.85rem, 3vw, 1.5rem);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .work { position: static; width: 100%; height: auto; }
+      .headline {
+        position: static;
+        grid-column: 1 / -1;
+        order: -3;
+        font-size: clamp(1.4rem, .5rem + 4.1vw, 2.8rem);
+        line-height: 1.1;
+        text-align: center;
+        white-space: normal;
+      }
+
+      .order, .caption { position: static; grid-column: 1 / -1; justify-self: center; }
+
+      .order {
+        order: -2;
+        width: auto;
+        min-height: 52px;
+        padding: .8rem 1.25rem;
+        border-radius: .75rem;
+        font-size: clamp(1rem, .85rem + .55vw, 1.25rem);
+      }
+
+      .caption {
+        order: -1;
+        width: min(100%, 33ch);
+        margin: 0 0 .45rem;
+        transform: none;
+        font-size: clamp(.95rem, .8rem + .5vw, 1.125rem);
+        line-height: 1.4;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .composition { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="depth-track">
+  <div class="preview">
+  <main class="composition" aria-labelledby="headline">
+    <h1 class="headline" id="headline"><span class="headline__initial">В</span>аш сайт следующий</h1>
+    <img class="work porcelain" width="1920" height="1080" src="assets/porcelain.webp" alt="Авторский фарфор">
+    <img class="work theatre" width="1877" height="953" src="assets/theatre.webp" alt="Театр кукол — Гуси-лебеди">
+    <img class="work burger" width="1920" height="1080" src="assets/burger.webp" alt="Бургер Восторг">
+    <img class="work flowers" width="1887" height="976" src="assets/flowers.webp" alt="Флорис — авторские букеты">
+    <img class="work furniture" width="1897" height="909" src="assets/furniture.webp" alt="Мебель по индивидуальным размерам">
+    <img class="work photographer" width="1892" height="975" src="assets/photographer.webp" alt="Сайт фотографа Лиссы Миляевой">
+    <img class="work gallery" width="1898" height="977" src="assets/gallery.webp" alt="Галерея фотографий Nikonovphoto">
+    <img class="work nikonov" width="1887" height="965" src="assets/nikonov.webp" alt="Главный экран Nikonovphoto">
+    <a class="order" href="https://t.me/ivashchenkoluda" target="_blank" rel="noopener">Заказать свой сайт</a>
+    <p class="caption">Расскажите о&nbsp;своём деле, а&nbsp;я&nbsp;придумаю, как&nbsp;показать его с&nbsp;первого экрана</p>
+  </main>
+  </div>
+  </div>
+  <script src="depth.js?v=3" defer></script>
+</body>
+</html>

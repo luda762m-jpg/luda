@@ -53,6 +53,7 @@
     <li><a href="#talk">Как я работаю</a></li>
     <li><a href="#show">Баннеры и афиши</a></li>
     <li><a href="#sites">Сайты</a></li>
+    <li><a href="#next-site">Ваш сайт следующий</a></li>
     <li><a href="#contact">Заказать сайт</a></li>
   </ul>
   <a class="site-menu__cta" href="https://t.me/ivashchenkoluda" target="_blank" rel="noopener">Связаться со мной</a>
@@ -505,6 +506,28 @@
 <!-- Последняя страница — «Cinematic 3D Scroll», демо 1 (codrops, Joseph Santamaria): главные экраны пяти сайтов на цилиндре;
      камера сама, без прокрутки, пролетает, как в оригинале (подлёт → сверху → вплотную → внутрь → отъезд), на каждом этапе — свой заголовок;
      в конце — «Ваш сайт следующий» и кнопка «Заказать свой сайт». Светлый фирменный фон. final.js -->
+<section id="next-site" aria-label="Ваш сайт следующий" style="background:#bdaea4">
+  <iframe src="next-site/index.html?v=1" loading="lazy" title="Ваш сайт следующий" style="display:block;width:100%;height:100svh;border:0"></iframe>
+</section>
+<script>
+  const nextSiteFrame = document.querySelector('#next-site iframe');
+  nextSiteFrame.addEventListener('load', () => {
+    const content = nextSiteFrame.contentDocument?.querySelector('.composition');
+    if (!content) return;
+    let refresh;
+    const fit = () => {
+      const narrow = nextSiteFrame.clientWidth <= 860;
+      const height = narrow ? Math.ceil(content.getBoundingClientRect().height) + 'px' : '100svh';
+      if (nextSiteFrame.style.height === height) return;
+      nextSiteFrame.style.height = height;
+      clearTimeout(refresh);
+      refresh = setTimeout(() => window.ScrollTrigger?.refresh(true), 120);
+    };
+    new ResizeObserver(fit).observe(content);
+    fit();
+  });
+</script>
+
 <section class="final" id="contact" aria-labelledby="final-title" data-final>
   <div class="final__stage">
     <canvas class="final__gl" aria-hidden="true"></canvas>
