@@ -397,7 +397,7 @@ const slideFade = 1500;
 
 function scheduleSlide() {
   clearTimeout(autoplayTimer);
-  if (!introDone || !visible || document.hidden || reducedMotion.matches || stage.matches(":focus-within")) return;
+  if (!introDone || !visible || document.hidden || reducedMotion.matches || stage.querySelector(":focus-visible")) return;
   autoplayTimer = setTimeout(() => selectSlide((index + 1) % slides.length), slideHold);
 }
 
@@ -412,14 +412,22 @@ async function selectSlide(next) {
   const [source, title] = slides[next];
   img.alt = title;
   img.src = source;
+  let loadTimer;
   try {
-    await img.decode();
+    await Promise.race([
+      img.decode(),
+      new Promise((_, reject) => {
+        loadTimer = setTimeout(() => reject(new Error("Время загрузки слайда истекло")), 3000);
+      }),
+    ]);
     img.hidden = false;
     fallback.hidden = true;
   } catch {
     img.hidden = true;
     fallback.hidden = false;
     fallback.textContent = title + " — файл недоступен";
+  } finally {
+    clearTimeout(loadTimer);
   }
   faces[activeFace].classList.remove("is-current");
   faces[activeFace].setAttribute("aria-hidden", "true");

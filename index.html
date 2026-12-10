@@ -103,7 +103,7 @@
 
 <!-- Кейс сайта фотографа -->
 <section id="portfolio-case" aria-label="Кейс сайта фотографа">
-  <iframe loading="lazy" src="portfolio-carousel.html?v=5" title="Кейс сайта фотографа" style="display:block;width:100%;height:100svh;border:0"></iframe>
+  <iframe loading="lazy" src="portfolio-carousel.html?v=6" title="Кейс сайта фотографа" style="display:block;width:100%;height:100svh;border:0"></iframe>
 </section>
 <script>
   // Подстраиваем высоту кейса под содержимое, чтобы прокрутка оставалась общей.
@@ -124,7 +124,7 @@
     const style = page.createElement('style');
     style.textContent = `
       html, body { background: transparent; }
-      .chat__text { text-wrap: wrap; line-height: 1.15; }
+      .chat__text { inline-size: fit-content; max-inline-size: 100%; text-wrap: wrap; line-height: 1.15; }
       .chat__desktop-break { display: none; }
       .chat { position: relative; z-index: 1; width: 100%; }
       .gallery .stage { overflow: visible; }
@@ -145,8 +145,7 @@
         .project { display: flex; flex-direction: column; padding-top: 0; }
         .project .chat { flex: 1 0 auto; }
         .tags li { color: var(--text); background: #22373a; }
-        .chat li, .chat .reply { max-width: 100%; }
-        .chat__desktop-break { display: initial; }
+        .chat > li { width: 100%; max-width: 100%; }
         .chat__text { border-radius: 40px; background: #CFC0B1; color: #121f22; }
         .chat .reply .chat__text { background: #873D19; color: var(--text); }
         .portfolio__summary .stats {
@@ -167,6 +166,7 @@
         }
         .gallery { width: min(100%, clamp(34rem, calc(640 * var(--case-unit)), 48rem), var(--case-slide-width, 34rem)); margin-inline: auto; }
       }
+      @media (min-width: 100rem) { .chat__desktop-break { display: initial; } }
     `;
     page.head.append(style);
     const messages = [...page.querySelectorAll('.chat > li')];
@@ -188,29 +188,6 @@
       }
       if (parts.length) bubble.replaceChildren(...parts, remaining);
     });
-    let chatWidth;
-    function fitBubbles() {
-      // Ширина плашки следует за самой длинной строкой с учётом внутренних полей.
-      for (const bubble of bubbles) bubble.style.inlineSize = '';
-      for (const bubble of bubbles) {
-        const range = page.createRange();
-        range.selectNodeContents(bubble);
-        const lines = [...range.getClientRects()];
-        if (!lines.length) continue;
-        const styles = caseFrame.contentWindow.getComputedStyle(bubble);
-        const padding = parseFloat(styles.paddingInlineStart) + parseFloat(styles.paddingInlineEnd);
-        const textWidth = Math.max(...lines.map(line => line.width));
-        bubble.style.inlineSize = Math.ceil(textWidth + padding + 1) + 'px';
-      }
-    }
-    const bubbleObserver = new ResizeObserver(([entry]) => {
-      if (entry.contentRect.width === chatWidth) return;
-      chatWidth = entry.contentRect.width;
-      fitBubbles();
-    });
-    bubbleObserver.observe(chat);
-    page.fonts.ready.then(fitBubbles);
-
     const desktop = caseFrame.contentWindow.matchMedia('(min-width: 64rem)');
     const resize = () => {
       if (desktop.matches) {
