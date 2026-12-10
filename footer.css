@@ -103,7 +103,12 @@
 @media (max-width: 860px) {
   .site-footer__contacts { grid-column: 1 / -1; text-align: center; }
   .site-footer__intro .cap { margin-inline-end: calc(-.20em - 2.5px); }
-  .site-footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site-footer__grid {
+    --footer-row-gap: 36px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--footer-row-gap);
+    padding-block-end: var(--footer-row-gap);
+  }
   .site-footer__grid a, .site-footer__bottom a { min-height: 44px; }
 }
 @media (max-width: 480px) {
