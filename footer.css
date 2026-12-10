@@ -29,7 +29,7 @@
   letter-spacing: -.045em;
   line-height: 1.05;
 }
-.site-footer__intro .cap { margin-inline-end: -.052em; }
+.site-footer__intro .cap { margin-inline-end: -.064em; }
 .site-footer__button {
   display: inline-flex;
   align-items: center;
@@ -101,7 +101,7 @@
   gap: 12px;
 }
 @media (max-width: 860px) {
-  .site-footer__intro .cap { margin-inline-end: -.20em; }
+  .site-footer__intro .cap { margin-inline-end: -.22em; }
   .site-footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .site-footer__grid a, .site-footer__bottom a { min-height: 44px; }
 }
