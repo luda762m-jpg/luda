@@ -1,4 +1,4 @@
-/* При открытии без якоря начинаем с главного экрана. */
+/* Сайт всегда открывается с главного экрана: без восстановления прокрутки и без перехода по #якорю из адреса */
 (function () {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   /* тяжёлая подготовка других блоков (3D, блокнот) ждёт, пока на первом экране допишется надпись, — иначе она дёргается */
@@ -8,12 +8,12 @@
   var keepManual = function () { try { if (window.gsap && window.ScrollTrigger) { window.gsap.registerPlugin(window.ScrollTrigger); window.ScrollTrigger.clearScrollMemory('manual'); } } catch (e) {} history.scrollRestoration = 'manual'; };
   keepManual(); window.addEventListener('load', keepManual);
   /* перед перезагрузкой — наверх: браузер точно не вернёт в середину страницы */
-  window.addEventListener('beforeunload', function () { history.scrollRestoration = 'manual'; });
+  window.addEventListener('beforeunload', function () { history.scrollRestoration = 'manual'; window.scrollTo(0, 0); });
   /* идёт ли сейчас прокрутка: фоновые анимации на это время замирают — прокрутка остаётся плавной */
   window.__scrollT = 0;
   window.addEventListener('scroll', function () { window.__scrollT = performance.now(); }, { passive: true });
   window.isScrolling = function () { return performance.now() - window.__scrollT < 200; };
-  var toTop = function () { if (!location.hash) window.scrollTo(0, 0); };
+  var toTop = function () { if (location.hash) return; window.scrollTo(0, 0); if (window.lenis) window.lenis.scrollTo(0, { immediate: true, force: true }); };
   toTop();
   window.addEventListener('DOMContentLoaded', toTop);
   window.addEventListener('load', function () { toTop(); setTimeout(toTop, 0); });
@@ -32,7 +32,7 @@
         if (!el) return;
         var st = window.ScrollTrigger && window.ScrollTrigger.getAll().filter(function (t) { return t.trigger === el && t.pin; })[0];
         var y = st ? st.start : el.getBoundingClientRect().top + window.pageYOffset;   // закреплённый блок — с его первой страницы
-        window.scrollTo(0, y);
+        if (window.lenis) window.lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
       };
       /* раскладка дозревает по мере загрузки картинок — подравниваемся, пока человек сам не начал крутить */
       var userMoved = false, tries = 0;
@@ -221,7 +221,7 @@ document.documentElement.classList.replace('no-js', 'js');
 
 /* Параллакс в духе Osmo: слоям с data-parallax="layer" внутри data-parallax="trigger"
    задаётся смещение от data-parallax-start до data-parallax-end (в % своей высоты)
-   за время прокрутки триггера. */
+   за время прокрутки триггера. Плюс плавная прокрутка Lenis. */
 (function () {
   'use strict';
   if (!window.gsap || !window.ScrollTrigger) return;
@@ -900,8 +900,7 @@ document.documentElement.classList.replace('no-js', 'js');
       };
       var goTo = function () {
         var y = where();
-        var behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-        window.scrollTo({ top: y, behavior: behavior });
+        if (window.lenis) window.lenis.scrollTo(y, { duration: 1.4 }); else window.scrollTo({ top: y, behavior: 'smooth' });
       };
       wasOpen ? setTimeout(goTo, 350) : goTo();
     });
@@ -954,6 +953,65 @@ document.documentElement.classList.replace('no-js', 'js');
 })();
 
 /* Блок «Мой путь» — 3D-сцена, см. story3d.js */
+
+/* Доводка: если прокрутка остановилась и блок открыт не полностью — страница мягко подтягивается к ближайшему
+   «правильному» положению: верх блока ровно по верху экрана, а в закреплённых блоках — к началу каждой их страницы
+   («Мой подход» — сцены, «Дизайн продаёт» — «До» / «После»). Только на компьютере: на телефоне блоки длиннее экрана. */
+(function () {
+  'use strict';
+  var stacked = window.matchMedia('(max-width: 1000px), (max-aspect-ratio: 7/5)');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var snapping = false, timer = null, lastInput = 0;
+  /* сколько «страниц» у закреплённого блока */
+  var pagesOf = function (sec) {
+    if (sec.classList.contains('approach')) return sec.querySelectorAll('.apx__scene').length || 1;
+    if (sec.classList.contains('case')) return sec.querySelectorAll('.case__page').length || 1;
+    return 1;
+  };
+  var points = function () {
+    var list = [];
+    var pins = window.ScrollTrigger ? window.ScrollTrigger.getAll().filter(function (t) { return t.pin; }) : [];
+    document.querySelectorAll('main section[id]').forEach(function (sec) {
+      var st = pins.filter(function (t) { return t.trigger === sec; })[0];
+      if (st) {
+        var n = pagesOf(sec);
+        if (n > 1) for (var i = 0; i < n; i++) list.push(st.start + (st.end - st.start) * i / (n - 1));   // начало каждой страницы
+        else { list.push(st.start); list.push(st.end); }
+      } else {
+        list.push(sec.getBoundingClientRect().top + window.pageYOffset);
+      }
+    });
+    return list;
+  };
+  var settle = function () {
+    timer = null;
+    if (snapping || stacked.matches || !window.lenis || document.hidden) return;
+    if (document.querySelector('.site-menu.is-open')) return;   // меню открыто — не трогаем
+    if (performance.now() - lastInput < 120) { timer = setTimeout(settle, 140); return; }   // колесо ещё крутится
+    /* по направлению прокрутки: стоило сдвинуться вперёд чуть больше, чем на шестую часть экрана, — доводим вперёд; иначе возвращаем */
+    var y = window.pageYOffset, vh = window.innerHeight, dir = window.lenis.direction || 1;
+    var pts = points().sort(function (p, q) { return p - q; }), behind = null, ahead = null;
+    pts.forEach(function (p) { if (p <= y + 1) behind = p; else if (ahead === null) ahead = p; });
+    if (behind === null || ahead === null) return;
+    if (Math.abs(y - behind) < 2) return;                    // уже на месте
+    if (ahead - behind > vh * 1.6) return;                   // длинный участок — не дёргаем
+    var f = (y - behind) / (ahead - behind);
+    var best = dir > 0 ? (f > 0.16 ? ahead : behind) : (f < 0.84 ? behind : ahead);
+    var max = document.documentElement.scrollHeight - vh;
+    best = Math.max(0, Math.min(max, best));
+    snapping = true;
+    window.lenis.scrollTo(best, { duration: reduce ? 0.01 : 0.75, easing: function (t) { return 1 - Math.pow(1 - t, 3); },
+      onComplete: function () { snapping = false; } });
+    setTimeout(function () { snapping = false; }, 1200);       // на всякий случай — не застрять в режиме доводки
+  };
+  var arm = function () {
+    if (snapping) return;
+    clearTimeout(timer); timer = setTimeout(settle, 220);       // доводим, когда прокрутка затихла
+  };
+  ['wheel', 'keydown', 'pointerdown'].forEach(function (ev) { window.addEventListener(ev, function () { lastInput = performance.now(); if (snapping && window.lenis) { snapping = false; } }, { passive: true }); });
+  var hook = function () { if (window.lenis && window.lenis.on) window.lenis.on('scroll', arm); else window.addEventListener('scroll', arm, { passive: true }); };
+  if (document.readyState === 'complete') hook(); else window.addEventListener('load', hook);
+})();
 
 /* Производительность: всё, что крутится бесконечно (парящие слова, покачивание телефона, пульсирующие стрелки),
    замирает, пока его блок не на экране, и продолжается, когда блок вернулся. Внешне ничего не меняется,

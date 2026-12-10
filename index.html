@@ -170,6 +170,7 @@
   const caseFrame = document.querySelector('#portfolio-case iframe');
   let caseFrameObserver;
   let resizeController;
+  let refreshTimer;
   function fitCaseFrame() {
     caseFrameObserver?.disconnect();
     resizeController?.abort();
@@ -358,7 +359,13 @@
       }
       const measured = desktop.matches ? portfolio : page.body;
       const height = Math.ceil(measured.getBoundingClientRect().height);
-      if (height > 0) caseFrame.style.height = height + 'px';
+      const nextHeight = height + 'px';
+      if (height > 0 && caseFrame.style.height !== nextHeight) {
+        caseFrame.style.height = nextHeight;
+        // Позиции закреплённых экранов зависят от высоты кейса над ними.
+        clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => window.ScrollTrigger?.refresh(true), 120);
+      }
     };
     caseFrameObserver = new ResizeObserver(resize);
     caseFrameObserver.observe(page.body);
@@ -671,14 +678,15 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/CustomEase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Flip.min.js"></script>
-<script src="main.js?v=89"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="main.js?v=90"></script>
 <script type="module" src="notebook.js?v=29"></script>
-<script src="case.js?v=32"></script>
+<script src="case.js?v=31"></script>
 <script src="talk.js?v=18"></script>
 <script src="sites.js?v=16"></script>
 <script type="module" src="final.js?v=33"></script>
 <script type="module" src="show.js?v=50"></script>
-<script type="module" src="gallery.js?v=28"></script>
+<script type="module" src="gallery.js?v=27"></script>
 <script type="module" src="story3d.js?v=60"></script>
 </body>
 </html>
