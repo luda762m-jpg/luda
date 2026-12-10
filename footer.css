@@ -118,3 +118,7 @@
   .site-footer__contacts { text-align: end; }
   .site-footer__wordmark { font-size: 7.9cqi; }
 }
+
+@media (min-width: 1100px) {
+  .site-footer__inner { width: 73vw; }
+}
