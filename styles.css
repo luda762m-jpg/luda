@@ -443,7 +443,7 @@ a { color: inherit; text-decoration: none; }
   height: 100svh; min-height: calc(1080 * var(--u) + var(--sb)); padding-bottom: var(--sb);
   display: flex; align-items: center; justify-content: center;
   /* цвета меняются вместе со сценой (скрипт плавно переводит переменные) */
-  --bg: #B8A8A5; --ink: #49343D;
+  --bg: #182C31; --ink: #BDB7B1;
   background: var(--bg); color: var(--ink);
 }
 .approach__frame { position: relative; flex: none; width: calc(1920 * var(--u)); height: calc(1080 * var(--u)); }

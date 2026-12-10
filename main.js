@@ -483,10 +483,10 @@ document.documentElement.classList.replace('no-js', 'js');
   var sceneOf = function (s) { return s; };
   /* у каждой сцены своя пара цветов: фон блока и текст */
   var THEMES = [
-    { bg: '#B8A8A5', ink: '#49343D' },
-    { bg: '#D5C2AB', ink: '#554033' },
-    { bg: '#58655A', ink: '#F2E7D1' },
-    { bg: '#2D4445', ink: '#E8CFC0' }
+    { bg: '#182C31', ink: '#BDB7B1' },
+    { bg: '#E8DCC8', ink: '#182C31' },
+    { bg: '#1A2C30', ink: '#C9A27A' },
+    { bg: '#121F22', ink: '#E8DCC8' }
   ];
   var theme = function (i) { return THEMES[i % THEMES.length]; };
   var step = 0, busy = false, over = false, inView = false;
