@@ -3,6 +3,7 @@
   const track = document.querySelector('.depth-track');
   const frame = track.querySelector('.composition');
   const originals = [...frame.querySelectorAll('.work')];
+  const textBlocks = [...frame.querySelectorAll('.headline, .caption')];
   const desktop = matchMedia('(min-width: 861px)');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const enabled = () => desktop.matches && !reduced.matches;
@@ -25,7 +26,7 @@
     return image;
   });
   const images = originals.concat(echoes);
-  let cards = [];
+  let cards = [], safeZones = [];
   let raf = 0, last = 0, pointerId = null, holdAt = 0;
   let travel = 0, target = 0, speed = 0, wheelSpeed = 0, elapsed = 0;
   let width = 0, height = 0;
@@ -35,6 +36,17 @@
   function measure() {
     width = frame.clientWidth;
     height = frame.clientHeight;
+    const frameBox = frame.getBoundingClientRect();
+    const gutter = clamp(width * .012, 12, 24);
+    safeZones = textBlocks.map(block => {
+      const box = block.getBoundingClientRect();
+      return {
+        left: box.left - frameBox.left - gutter,
+        right: box.right - frameBox.left + gutter,
+        top: box.top - frameBox.top - gutter,
+        bottom: box.bottom - frameBox.top + gutter,
+      };
+    });
     cards = images.map((image, i) => {
       const w = image.offsetWidth, h = image.offsetHeight;
       const x = image.offsetLeft + w / 2 - width / 2;
@@ -51,6 +63,21 @@
         aroundY: Math.sin(angle) * height * .64 * radius,
       };
     });
+  }
+
+  // Карточка растворяется до входа в охранную зону текста.
+  function clearance(card, dx, dy, scale, stretch = 1) {
+    const cx = width / 2 + card.x + dx;
+    const cy = height / 2 + card.y + dy;
+    const halfWidth = card.w * scale / 2;
+    const halfHeight = card.h * scale * stretch / 2;
+    let opacity = 1;
+    for (const zone of safeZones) {
+      const distance = Math.max(zone.left - (cx + halfWidth), cx - halfWidth - zone.right,
+        zone.top - (cy + halfHeight), cy - halfHeight - zone.bottom);
+      opacity = Math.min(opacity, smooth(distance / 34));
+    }
+    return opacity;
   }
 
   function wake() {
@@ -81,8 +108,9 @@
         const dx = (margin.x - .5 + bendX * .035 + wave * .015) * width - x;
         const dy = (margin.y - .5 + bendY * .035 + wave * .012) * height - y;
         const scale = margin.size + wave * .06;
-        image.style.visibility = mix > .015 ? 'visible' : 'hidden';
-        image.style.opacity = (mix * (.56 + .09 * wave)).toFixed(3);
+        const opacity = mix * (.56 + .09 * wave) * clearance(card, dx, dy, scale);
+        image.style.visibility = opacity > .015 ? 'visible' : 'hidden';
+        image.style.opacity = opacity.toFixed(3);
         image.style.transform = 'translate3d(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px,0) scale(' + scale.toFixed(4) + ')';
         continue;
       }
@@ -98,9 +126,10 @@
       const fromY = echo ? aroundY / d : y * scale;
       const dx = fromX - x + bendX * width * bend;
       const dy = fromY - y + bendY * height * bend;
-      const opacity = (echo ? mix * .72 : 1)
-        * smooth((d - .32) / .31) * (1 - smooth((d - 4.65) / 1.5));
       const stretch = 1 + .11 * Math.abs(speed) * mix;
+      const opacity = (echo ? mix * .72 : 1)
+        * smooth((d - .32) / .31) * (1 - smooth((d - 4.65) / 1.5))
+        * clearance(card, dx, dy, scale, stretch);
       image.style.visibility = opacity > .015 ? 'visible' : 'hidden';
       image.style.opacity = opacity.toFixed(3);
       image.style.zIndex = echo ? String(d > 1.7 ? 0 : 1) : '';
@@ -133,7 +162,9 @@
   }
 
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; wake(); }).observe(track);
-  new ResizeObserver(() => { measuring = true; wake(); }).observe(frame);
+  const resize = new ResizeObserver(() => { measuring = true; wake(); });
+  resize.observe(frame);
+  textBlocks.forEach(block => resize.observe(block));
   frame.addEventListener('wheel', (event) => {
     wheelSpeed = clamp(wheelSpeed + Math.sign(event.deltaY) * .32, -.7, 1.15);
     wake();
