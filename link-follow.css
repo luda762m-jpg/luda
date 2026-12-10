@@ -1,0 +1,37 @@
+.site-menu__cta,
+.site-footer__grid a:not(.site-footer__logo),
+.site-footer__bottom a {
+  position: relative;
+}
+
+.site-menu__cta { border-bottom-color: transparent; }
+.site-menu__cta::after,
+.site-footer__grid a:not(.site-footer__logo)::after,
+.site-footer__bottom a::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 1px;
+  background: currentColor;
+  pointer-events: none;
+}
+.site-footer__grid a:not(.site-footer__logo)::after,
+.site-footer__bottom a::after {
+  bottom: .28em;
+  opacity: 0;
+}
+.site-footer__grid a:not(.site-footer__logo):is(:hover, :focus-visible, .is-following)::after,
+.site-footer__bottom a:is(:hover, :focus-visible, .is-following)::after { opacity: 1; }
+.site-footer__grid a:not(.site-footer__logo):hover,
+.site-footer__bottom a:hover { text-decoration: none; }
+
+:is(.header-cta, .site-menu__cta, .site-footer a).is-following::after,
+.link-more.is-following .link-more__word::after,
+.cta-arrow.is-following .cta-arrow__word::after {
+  animation: follow-underline var(--follow-duration, 360ms) cubic-bezier(.4, 0, .35, 1) both;
+}
+@keyframes follow-underline {
+  from { transform: scaleX(0); transform-origin: left center; }
+  to { transform: scaleX(1); transform-origin: left center; }
+}
