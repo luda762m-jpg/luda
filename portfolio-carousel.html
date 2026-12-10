@@ -65,14 +65,32 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 400 var(--bod
 .chat .reply .chat__text { background: #873d19; color: #e8e8e8; }
 .gallery { width: min(100%, 562px); margin: clamp(.75rem, .45rem + .8vw, 1.5rem) auto 0; }
 .stage { position: relative; aspect-ratio: 1.94; perspective: 900px; overflow: clip; isolation: isolate; }
-.tilt, .flip { width: 100%; height: 100%; transform-style: preserve-3d; }
-.tilt { transition: transform .2s ease-out; }
-.flip { transition: transform .6s ease-in-out; }
-.face { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; backface-visibility: hidden; }
+.flip { width: 100%; height: 100%; }
+.face { opacity: 0; transition: opacity 1.5s cubic-bezier(.42,0,.58,1); }
+.face.is-current { opacity: 1; }
+.chat__typing-preview {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .65rem .85rem;
+  border-radius: 40px;
+  background: #CFC0B1;
+  opacity: 0;
+  pointer-events: none;
+}
+.chat__typing-preview i {
+  inline-size: .35rem;
+  block-size: .35rem;
+  border-radius: 50%;
+  background: #121f22;
+}
+.face { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
 .face img { width: 100%; height: 100%; display: block; object-fit: contain; }
 .face img[hidden] { display: none; }
 .face span { padding: .75rem; text-align: center; }
-.back { transform: rotateY(180deg); }
 .hit { position: absolute; inset: 0 auto 0 0; width: 50%; min-height: 44px; border: 0; background: transparent; cursor: pointer; }
 .hit.next { left: auto; right: 0; }
 .hit:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; }
@@ -94,7 +112,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 400 var(--bod
   .portfolio { grid-template-columns: minmax(0, 43%) minmax(0, 22%) minmax(0, 1fr); grid-template-areas: "project identity identity" "project stats portrait"; grid-template-rows: auto 1fr; padding-right: 0; }
   .portfolio__portrait { width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) { .flip, .tilt { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .face { transition: none; } }
 
 /* На невысоком экране уменьшаем вертикальный ритм, сохраняя блоки в потоке. */
 @media (min-width: 64rem) and (max-height: 1000px) {
@@ -323,8 +341,6 @@ body { min-height: 100svh; }
 }
 </style>
 
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 </head>
 <body>
 <main class="portfolio">
@@ -344,10 +360,10 @@ body { min-height: 100svh; }
     </ol>
     <section class="gallery" aria-label="Слайды сайта">
       <div class="stage">
-        <div class="tilt"><div class="flip">
-          <div class="face"><img alt="" width="1892" height="975" draggable="false" src="case-assets/asset-6.webp"><span></span></div>
-          <div class="face back"><img alt="" width="1892" height="975" draggable="false"><span></span></div>
-        </div></div>
+        <div class="flip">
+          <div class="face is-current"><img alt="Главный экран Лиссы Миляевой" width="1892" height="975" draggable="false" src="case-assets/asset-6.webp"><span></span></div>
+          <div class="face"><img alt="" width="1892" height="975" draggable="false"><span></span></div>
+        </div>
         <button class="hit previous" aria-label="Предыдущий слайд"></button>
         <button class="hit next" aria-label="Следующий слайд"></button>
       </div>
@@ -368,94 +384,122 @@ const flip = stage.querySelector(".flip");
 const faces = [...flip.children];
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let index = 0;
-let turns = 0;
+let activeFace = 0;
 let busy = false;
+let visible = false;
+let introDone = false;
+let autoplayTimer;
+const slideHold = 8000;
+const slideFade = 1500;
 
-function renderFace(face, slide) {
-  const [source, title] = slides[slide];
-  const img = face.querySelector("img");
-  const fallback = face.querySelector("span");
-  fallback.textContent = title;
-  img.hidden = true;
-  fallback.hidden = false;
-  img.alt = title;
-  img.onload = () => { img.hidden = false; fallback.hidden = true; };
-  img.onerror = () => { fallback.textContent = title + " — файл недоступен"; };
-  img.src = source;
+function scheduleSlide() {
+  clearTimeout(autoplayTimer);
+  if (!introDone || !visible || document.hidden || reducedMotion.matches || stage.matches(":focus-within")) return;
+  autoplayTimer = setTimeout(() => change(1), slideHold);
 }
-function change(direction) {
+
+async function change(direction) {
   if (busy) return;
-  index = (index + direction + slides.length) % slides.length;
-  turns += direction;
-  renderFace(faces[Math.abs(turns % 2)], index);
-  flip.style.transform = "rotateY(" + turns * 180 + "deg)";
-
-  if (!reducedMotion.matches) {
-    busy = true;
-    setTimeout(() => { busy = false; }, 620);
+  busy = true;
+  clearTimeout(autoplayTimer);
+  const next = (index + direction + slides.length) % slides.length;
+  const incoming = faces[1 - activeFace];
+  const img = incoming.querySelector("img");
+  const fallback = incoming.querySelector("span");
+  const [source, title] = slides[next];
+  img.alt = title;
+  img.src = source;
+  try {
+    await img.decode();
+    img.hidden = false;
+    fallback.hidden = true;
+  } catch {
+    img.hidden = true;
+    fallback.hidden = false;
+    fallback.textContent = title + " — файл недоступен";
   }
+  faces[activeFace].classList.remove("is-current");
+  incoming.classList.add("is-current");
+  index = next;
+  activeFace = 1 - activeFace;
+  setTimeout(() => { busy = false; scheduleSlide(); }, reducedMotion.matches ? 0 : slideFade);
 }
+
 document.querySelectorAll(".previous, .next").forEach(button => {
   button.addEventListener("click", () => change(button.classList.contains("previous") ? -1 : 1));
 });
-document.querySelector(".gallery").addEventListener("keydown", event => {
+stage.addEventListener("keydown", event => {
   if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
   event.preventDefault();
   change(event.key === "ArrowLeft" ? -1 : 1);
 });
-renderFace(faces[0], index);
-if (!reducedMotion.matches) {
-  let carouselVisible = false;
-  new IntersectionObserver(([entry]) => { carouselVisible = entry.isIntersecting; }).observe(stage);
-  setInterval(() => {
-    if (carouselVisible && !document.hidden && !stage.matches(":focus-within")) change(1);
-  }, 4500);
-}
+stage.addEventListener("focusin", scheduleSlide);
+stage.addEventListener("focusout", () => setTimeout(scheduleSlide, 0));
+document.addEventListener("visibilitychange", scheduleSlide);
+new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; scheduleSlide(); }).observe(stage);
 
-</script><script>
-document.addEventListener("DOMContentLoaded", () => {
-  const { gsap, ScrollTrigger } = window;
-  if (!gsap || !ScrollTrigger) return;
+const finishIntro = () => { introDone = true; scheduleSlide(); };
+if (reducedMotion.matches) {
+  finishIntro();
+} else {
+  const cue = [];
+  const labels = [];
+  const ease = "cubic-bezier(.22,.6,.32,1)";
+  function add(element, frames, delay, duration, easing = ease) {
+    const animation = element.animate(frames, { delay, duration, easing, fill: "backwards" });
+    animation.pause();
+    cue.push(animation);
+  }
+  function reveal(element, delay, duration, distance = 8) {
+    add(element, [
+      { opacity: 0, transform: "translateY(" + distance + "px)" },
+      { opacity: 1, transform: "translateY(0)" },
+    ], delay, duration);
+  }
+  reveal(document.querySelector(".identity h1"), 0, 1300);
+  reveal(document.querySelector(".tags"), 250, 1250);
+  reveal(document.querySelector(".portfolio__portrait"), 150, 1500);
+  document.querySelectorAll(".stats > div").forEach((stat, i) => reveal(stat, 350 + i * 240, 1250));
 
-  gsap.registerPlugin(ScrollTrigger);
-  gsap.matchMedia().add("(prefers-reduced-motion: no-preference)", () => {
-    gsap.from(".identity h1", {
-      y: 30,
-      opacity: 0,
-      duration: 0.8,
-      ease: "power3.out",
-      clearProps: "transform,opacity",
-    });
-
-    // Запускаем каскад для карточек, вошедших в область просмотра вместе.
-    [".chat li", ".gallery", ".stats > div"].forEach(selector => {
-      const cards = gsap.utils.toArray(selector);
-      gsap.set(cards, { y: 22, opacity: 0 });
-      ScrollTrigger.batch(cards, {
-        start: "top 94%",
-        once: true,
-        interval: 0.12,
-        onEnter: batch => gsap.to(batch, {
-          y: 0,
-          opacity: 1,
-          duration: 0.6,
-          stagger: 0.1,
-          ease: "power2.out",
-          clearProps: "transform,opacity",
-        }),
-      });
-    });
-
-    // После загрузки шрифтов пересчитываем точки срабатывания.
-    let active = true;
-    document.fonts?.ready.then(() => {
-      if (active) ScrollTrigger.refresh();
-    });
-    return () => {
-      active = false;
-    };
+  const revealAt = [1450, 3000, 4900, 6600];
+  document.querySelectorAll(".chat > li").forEach((message, i) => {
+    reveal(message.querySelector(".chat__avatar"), revealAt[i], 1100, 6);
+    reveal(message.querySelector(".chat__text"), revealAt[i], 1100, 6);
+    if (message.classList.contains("reply")) return;
+    const indicator = document.createElement("span");
+    indicator.className = "chat__typing-preview";
+    indicator.setAttribute("aria-hidden", "true");
+    indicator.append(document.createElement("i"), document.createElement("i"), document.createElement("i"));
+    message.append(indicator);
+    labels.push(indicator);
+    add(indicator, [
+      { opacity: 0 }, { opacity: 1, offset: .24 },
+      { opacity: 1, offset: .68 }, { opacity: 0 },
+    ], revealAt[i] - 1000, 1000, "ease-in-out");
+    [...indicator.children].forEach((dot, j) => add(dot, [
+      { opacity: .45, transform: "translateY(0)" },
+      { opacity: .9, transform: "translateY(-2px)" },
+      { opacity: .45, transform: "translateY(0)" },
+    ], revealAt[i] - 900 + j * 100, 650, "ease-in-out"));
   });
-});
+  reveal(document.querySelector(".gallery"), 600, 1500);
+
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    const start = document.timeline.currentTime;
+    cue.forEach(animation => { animation.play(); animation.startTime = start; });
+    Promise.allSettled(cue.map(animation => animation.finished)).then(finishIntro);
+  }, { threshold: .2 });
+  observer.observe(document.querySelector(".identity"));
+  reducedMotion.addEventListener("change", () => {
+    if (!reducedMotion.matches) { scheduleSlide(); return; }
+    observer.disconnect();
+    cue.forEach(animation => animation.cancel());
+    labels.forEach(label => label.remove());
+    finishIntro();
+  });
+}
 </script>
 </body>
 </html>

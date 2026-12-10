@@ -103,7 +103,7 @@
 
 <!-- Кейс сайта фотографа -->
 <section id="portfolio-case" aria-label="Кейс сайта фотографа">
-  <iframe loading="lazy" src="portfolio-carousel.html?v=3" title="Кейс сайта фотографа" style="display:block;width:100%;height:100svh;border:0"></iframe>
+  <iframe loading="lazy" src="portfolio-carousel.html?v=4" title="Кейс сайта фотографа" style="display:block;width:100%;height:100svh;border:0"></iframe>
 </section>
 <script>
   // Подстраиваем высоту кейса под содержимое, чтобы прокрутка оставалась общей.
@@ -128,31 +128,7 @@
       .chat__desktop-break { display: none; }
       .chat { position: relative; z-index: 1; width: 100%; }
       .gallery .stage { overflow: visible; }
-      /* При прокрутке курсор над слайдом не наклоняет изображение. */
-      .gallery .tilt { transform: none !important; }
       .chat > li { position: relative; }
-      .chat__typing-preview {
-        position: absolute;
-        inset-inline-start: 0;
-        inset-block-start: 0;
-        display: flex;
-        align-items: center;
-        gap: .3rem;
-        padding: .65rem .85rem;
-        border-radius: 40px;
-        background: #CFC0B1;
-        opacity: 0;
-        pointer-events: none;
-      }
-      .chat__typing-preview i {
-        inline-size: .35rem;
-        block-size: .35rem;
-        border-radius: 50%;
-        background: #121f22;
-      }
-      @media (prefers-reduced-motion: no-preference) {
-        .gallery .flip { transition: transform 1.2s cubic-bezier(.45, 0, .55, 1); }
-      }
       @media (min-width: 64rem) {
         :root { --bg: #121f22; --text: #E8DCC8; --light: #C8BDAB; }
         body { min-height: 0; }
@@ -235,56 +211,6 @@
     bubbleObserver.observe(chat);
     page.fonts.ready.then(fitBubbles);
 
-    const motionPreference = caseFrame.contentWindow.matchMedia('(prefers-reduced-motion: reduce)');
-    if (!motionPreference.matches && messages.length) {
-      // Сохраняем место для реплик, чтобы карусель не сдвигалась во время разговора.
-      const animations = [];
-      const typingIndicators = [];
-      const revealAt = [950, 2100, 3850, 5100];
-      messages.forEach((message, index) => {
-        caseFrame.contentWindow.gsap?.killTweensOf(message);
-        message.style.removeProperty('opacity');
-        message.style.removeProperty('transform');
-        for (const element of message.children) {
-          animations.push(element.animate([
-            { opacity: 0, transform: 'translateY(12px)' },
-            { opacity: 1, transform: 'translateY(0)' },
-          ], { duration: 720, delay: revealAt[index], easing: 'cubic-bezier(.2,.7,.25,1)', fill: 'backwards' }));
-        }
-        if (message.classList.contains('reply')) return;
-        const typing = page.createElement('span');
-        typing.className = 'chat__typing-preview';
-        typing.setAttribute('aria-hidden', 'true');
-        typing.append(page.createElement('i'), page.createElement('i'), page.createElement('i'));
-        message.append(typing);
-        typingIndicators.push(typing);
-        const delay = revealAt[index] - 700;
-        animations.push(typing.animate([
-          { opacity: 0 }, { opacity: 1, offset: .19 },
-          { opacity: 1, offset: .8 }, { opacity: 0 },
-        ], { delay, duration: 700, easing: 'ease-in-out' }));
-        [...typing.children].forEach((dot, dotIndex) => {
-          animations.push(dot.animate([
-            { transform: 'translateY(0)', opacity: .4 },
-            { transform: 'translateY(-3px)', opacity: 1 },
-            { transform: 'translateY(0)', opacity: .4 },
-          ], { delay: delay + dotIndex * 100, duration: 480, easing: 'ease-in-out' }));
-        });
-      });
-      animations.forEach(animation => animation.pause());
-      const chatObserver = new IntersectionObserver(([entry]) => {
-        if (!entry.isIntersecting) return;
-        chatObserver.disconnect();
-        animations.forEach(animation => animation.play());
-      }, { threshold: .35 });
-      chatObserver.observe(messages[0]);
-      motionPreference.addEventListener('change', () => {
-        if (!motionPreference.matches) return;
-        chatObserver.disconnect();
-        animations.forEach(animation => animation.cancel());
-        typingIndicators.forEach(indicator => indicator.remove());
-      });
-    }
     const desktop = caseFrame.contentWindow.matchMedia('(min-width: 64rem)');
     const resize = () => {
       if (desktop.matches) {
@@ -378,10 +304,11 @@
       <p class="apx__answer-head"><span class="apx__line"><span class="cap">Я</span> работаю<br class="apx__br"> иначе.</span></p>
       <p class="apx__answer-sub"><span class="apx__line">Я&nbsp;читаю бизнес — и&nbsp;сразу</span><span class="apx__line">делаю то, что нужно</span></p>
     </div>
-    <div class="apx__nav">
-      <p class="apx__count"><span class="apx__cur">01</span><span class="apx__sep" aria-hidden="true"></span><span class="apx__total">04</span></p>
-      <button class="apx__arrow apx__arrow--prev js-prev" type="button" aria-label="Предыдущая сцена"><svg viewBox="0 0 101 14.73" aria-hidden="true"><path fill="currentColor" d="M0 7.36V8.36H100V6.36H0V7.36ZM100.71 8.07C101.1 7.68 101.1 7.05 100.71 6.66L94.34.29C93.95-.1 93.32-.1 92.93.29 92.54.68 92.54 1.32 92.93 1.71L98.59 7.36 92.93 13.02C92.54 13.41 92.54 14.04 92.93 14.44 93.32 14.83 93.95 14.83 94.34 14.44L100.71 8.07Z"/></svg></button>
-      <button class="apx__arrow js-next" type="button" aria-label="Следующая сцена"><svg viewBox="0 0 101 14.73" aria-hidden="true"><path fill="currentColor" d="M0 7.36V8.36H100V6.36H0V7.36ZM100.71 8.07C101.1 7.68 101.1 7.05 100.71 6.66L94.34.29C93.95-.1 93.32-.1 92.93.29 92.54.68 92.54 1.32 92.93 1.71L98.59 7.36 92.93 13.02C92.54 13.41 92.54 14.04 92.93 14.44 93.32 14.83 93.95 14.83 94.34 14.44L100.71 8.07Z"/></svg></button>
+    <div class="apx__nav apx__dots" role="group" aria-label="Развороты блокнота">
+      <button class="apx__dot" type="button" aria-label="Разворот 1" aria-current="true"><span class="dg__dot is-on" aria-hidden="true"></span></button>
+      <button class="apx__dot" type="button" aria-label="Разворот 2"><span class="dg__dot" aria-hidden="true"></span></button>
+      <button class="apx__dot" type="button" aria-label="Разворот 3"><span class="dg__dot" aria-hidden="true"></span></button>
+      <button class="apx__dot" type="button" aria-label="Разворот 4"><span class="dg__dot" aria-hidden="true"></span></button>
     </div>
   </div>
 </section>
