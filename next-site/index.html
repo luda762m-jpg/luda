@@ -21,6 +21,7 @@
 
     :root {
       --canvas: #cfc0b1;
+      --screen-gutter: 80pt;
       --ink: #1a2b31;
       --accent: #a9502c;
       --button-ink: #fbf4e6;
@@ -59,10 +60,12 @@
       pointer-events: none;
     }
 
+    .headline, .order, .caption { translate: -50% 0; }
+
     .headline {
       position: absolute;
-      inset-inline-end: calc(525 * 100% / 1920);
-      inset-block-start: max(86px, calc(138 * 100% / 1080));
+      inset-inline-start: 50%;
+      inset-block-start: var(--screen-gutter);
       margin: 0;
       font-size: calc(64 * 100cqi / 1920);
       font-weight: 500;
@@ -99,7 +102,7 @@
 
     .order {
       position: absolute;
-      inset-inline-start: calc(782 * 100% / 1920);
+      inset-inline-start: 50%;
       inset-block-start: calc(494 * 100% / 1080);
       display: inline-flex;
       align-items: center;
@@ -149,11 +152,10 @@
 
     .caption {
       position: absolute;
-      inset-inline-start: calc(904.5 * 100% / 1920);
-      inset-block-start: calc(968 * 100% / 1080);
+      inset-inline-start: 50%;
+      inset-block-end: var(--screen-gutter);
       width: calc(505 * 100% / 1920);
       margin: 0;
-      transform: translateX(-50%);
       font-size: calc(24 * 100cqi / 1920);
       font-weight: 500;
       text-align: center;
@@ -182,12 +184,14 @@
         width: min(100%, 46rem);
         aspect-ratio: auto;
         padding: clamp(1.25rem, 4vw, 2rem);
-        padding-block-start: 86px;
+        padding-block: var(--screen-gutter);
         gap: clamp(.85rem, 3vw, 1.5rem);
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
       .work { position: static; width: 100%; height: auto; }
+      .headline, .order, .caption { translate: none; }
+
       .headline {
         position: static;
         grid-column: 1 / -1;
