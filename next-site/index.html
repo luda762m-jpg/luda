@@ -62,7 +62,7 @@
     .headline {
       position: absolute;
       inset-inline-end: calc(525 * 100% / 1920);
-      inset-block-start: calc(48 * 100% / 1080);
+      inset-block-start: max(86px, calc(138 * 100% / 1080));
       margin: 0;
       font-size: calc(64 * 100cqi / 1920);
       font-weight: 500;
@@ -182,6 +182,7 @@
         width: min(100%, 46rem);
         aspect-ratio: auto;
         padding: clamp(1.25rem, 4vw, 2rem);
+        padding-block-start: 86px;
         gap: clamp(.85rem, 3vw, 1.5rem);
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
