@@ -112,3 +112,9 @@
   .site-footer__button { transition: none; }
   .site-footer__button:active { transform: none; }
 }
+
+@media (min-width: 861px) {
+  .site-footer__inner { container-type: inline-size; }
+  .site-footer__contacts { text-align: end; }
+  .site-footer__wordmark { font-size: 7.9cqi; }
+}
