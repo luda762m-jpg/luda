@@ -516,8 +516,8 @@ document.documentElement.classList.replace('no-js', 'js');
   };
 
   var nav = function (dir) { go(dir); restart(); };
-  frame.querySelector('.js-next').addEventListener('click', function () { nav(1); });
-  frame.querySelector('.js-prev').addEventListener('click', function () { nav(-1); });
+  frame.querySelector('.js-next')?.addEventListener('click', function () { nav(1); });
+  frame.querySelector('.js-prev')?.addEventListener('click', function () { nav(-1); });
   /* клик по блокноту: правая половина — дальше, левая — назад (на телефоне — всегда дальше) */
   if (bookEl) {
     bookEl.addEventListener('click', function (e) {
