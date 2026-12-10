@@ -163,7 +163,7 @@
 <!-- Третий блок: кольцо из плашек с работами — сайты, карточки, баннеры.
      Эффект: Round Carousel (Originkit), переписан без React -->
 <section id="portfolio-case" aria-label="Кейс сайта фотографа">
-  <iframe loading="lazy" src="portfolio-carousel.html?v=2" title="Кейс сайта фотографа" style="display:block;width:100%;height:clamp(36rem,85svh,60rem);border:0"></iframe>
+  <iframe loading="lazy" src="portfolio-carousel.html?v=3" title="Кейс сайта фотографа" style="display:block;width:100%;height:100svh;border:0"></iframe>
 </section>
 <script>
   // Подстраиваем высоту кейса под содержимое, чтобы прокрутка оставалась общей.
@@ -217,19 +217,16 @@
         body { min-height: 0; }
         .portfolio {
           --case-edge: clamp(1.25rem, 3.125vw, 5rem);
-          --case-bottom: clamp(1.25rem, .75rem + 1.15vw, 2.5rem);
-          padding: calc(clamp(5rem, 2.75rem + 3.75vw, 9.5rem) - 20px)
-            var(--case-edge) var(--case-bottom);
+          --case-unit: min(calc(100vw / 1920), calc(var(--case-viewport, 100svh) / 1080));
+          --case-top: calc(114.62 * var(--case-unit));
+          --case-bottom: calc(60 * var(--case-unit));
+          min-height: var(--case-viewport, 100svh);
+          padding: var(--case-top) var(--case-edge) var(--case-bottom);
           grid-template-rows: auto 1fr;
           row-gap: clamp(.85rem, .45rem + .65vw, 1.5rem);
         }
-        .project { padding-top: 0; }
-        .identity h1 { font-size: clamp(1.875rem, .95rem + 2.3vw, 3.75rem); }
-        .identity, .portfolio__summary {
-          position: relative;
-          --case-lift: clamp(1rem, 2.2vw, 3rem);
-          top: calc(-1 * var(--case-lift));
-        }
+        .project { display: flex; flex-direction: column; padding-top: 0; }
+        .project .chat { flex: 1 0 auto; }
         .tags li { color: var(--text); background: #22373a; }
         .chat li, .chat .reply { max-width: 100%; }
         .chat__desktop-break { display: initial; }
@@ -237,10 +234,12 @@
         .chat .reply .chat__text { background: #873D19; color: var(--text); }
         .portfolio__summary .stats {
           justify-content: space-between;
-          margin-block-end: calc(-1 * var(--case-bottom));
-          gap: clamp(1.25rem, .65rem + 1.4vw, 2.5rem);
+          gap: clamp(.625rem, calc(20 * var(--case-unit)), 1.5rem);
         }
         .stats dt, .stats__label, .stats small { color: var(--text); }
+        .stats dt { font-size: clamp(2.5rem, calc(88 * var(--case-unit)), 6rem); }
+        .stats__label { font-size: clamp(1.125rem, calc(32 * var(--case-unit)), 2.5rem); }
+        .stats small { font-size: clamp(.875rem, calc(22 * var(--case-unit)), 1.25rem); }
         .portfolio__summary .portfolio__portrait {
           width: auto;
           margin-inline-end: calc(-1 * var(--case-edge));
@@ -248,9 +247,8 @@
         }
         .portfolio__summary .portfolio__portrait-image {
           object-position: right bottom;
-          transform: translateY(var(--case-lift));
         }
-        .gallery { width: min(100%, 34rem, var(--case-slide-width, 34rem)); margin-inline: auto; }
+        .gallery { width: min(100%, clamp(34rem, calc(640 * var(--case-unit)), 48rem), var(--case-slide-width, 34rem)); margin-inline: auto; }
       }
     `;
     page.head.append(style);
@@ -350,15 +348,25 @@
     const resize = () => {
       if (desktop.matches) {
         const gallery = page.querySelector('.gallery');
-        const galleryTop = gallery.getBoundingClientRect().top - portfolio.getBoundingClientRect().top;
-        const available = Math.max(100, window.innerHeight - galleryTop - 20);
+        const viewport = document.documentElement.clientHeight;
+        const viewportValue = viewport + 'px';
+        if (portfolio.style.getPropertyValue('--case-viewport') !== viewportValue) {
+          portfolio.style.setProperty('--case-viewport', viewportValue);
+        }
+        const bottom = parseFloat(caseFrame.contentWindow.getComputedStyle(portfolio).paddingBottom);
+        const childWindow = caseFrame.contentWindow;
+        const chatGap = parseFloat(childWindow.getComputedStyle(chat).rowGap);
+        const chatHeight = messages.reduce((total, message) => total + message.getBoundingClientRect().height, 0)
+          + chatGap * (messages.length - 1);
+        const top = parseFloat(childWindow.getComputedStyle(portfolio).paddingTop);
+        const galleryGap = parseFloat(childWindow.getComputedStyle(gallery).marginTop);
+        const available = Math.max(100, viewport - top - chatHeight - galleryGap - bottom);
         const width = Math.floor(available * 1.94) + 'px';
         if (gallery.style.getPropertyValue('--case-slide-width') !== width) {
           gallery.style.setProperty('--case-slide-width', width);
         }
       }
-      const measured = desktop.matches ? portfolio : page.body;
-      const height = Math.ceil(measured.getBoundingClientRect().height);
+      const height = Math.ceil(portfolio.getBoundingClientRect().height);
       const nextHeight = height + 'px';
       if (height > 0 && caseFrame.style.height !== nextHeight) {
         caseFrame.style.height = nextHeight;
@@ -368,8 +376,8 @@
       }
     };
     caseFrameObserver = new ResizeObserver(resize);
-    caseFrameObserver.observe(page.body);
     caseFrameObserver.observe(portfolio);
+    messages.forEach(message => caseFrameObserver.observe(message));
     window.addEventListener('resize', resize, { signal: resizeController.signal });
     resize();
   }

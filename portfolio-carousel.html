@@ -306,6 +306,21 @@ body { min-height: 100svh; }
   }
   .stats__label { font-size: clamp(.75rem, .58rem + .8vw, .95rem); }
 }
+/* Начертание и инициалы с экрана «Обо мне», имя и фамилия в одну строку. */
+.portfolio .identity h1 {
+  display: flex; flex-wrap: nowrap; align-items: baseline; width: auto;
+  gap: .22em; font-size: clamp(1.25rem, calc(.25rem + 6.3vw), 3.375rem); line-height: 1.3; letter-spacing: -.02em;
+}
+.identity .about__name-line { display: block; white-space: nowrap; }
+.identity .cap {
+  display: inline-block; font-family: "Good Vibes Pro", "Great Vibes", cursive;
+  font-weight: 400; font-size: 1.247em; line-height: .5; margin-right: .1em;
+}
+@media (min-width: 64rem) {
+  .portfolio .identity h1 { font-size: calc(77 * var(--case-unit, 100vw / 1920)); line-height: 1.37; }
+  .identity .cap { margin-right: calc(10 * var(--case-unit, 100vw / 1920)); }
+  .identity .about__name-line--2 .cap { margin-right: calc(7 * var(--case-unit, 100vw / 1920)); }
+}
 </style>
 
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -314,7 +329,10 @@ body { min-height: 100svh; }
 <body>
 <main class="portfolio">
   <header class="identity">
-    <h1><span class="identity__word"><span class="identity__initial">Л</span><span class="identity__name-text">юдмила</span></span> <span class="identity__word"><span class="identity__initial">И</span><span class="identity__name-text">ващенко</span></span></h1>
+    <h1 aria-label="Людмила Иващенко">
+      <span class="about__name-line"><span class="cap">Л</span>юдмила</span>
+      <span class="about__name-line about__name-line--2"><span class="cap">И</span>ващенко</span>
+    </h1>
     <ul class="tags"><li class="tag--web" data-node-id="1113:115">Веб-дизайн</li><li class="tag--marketing" data-node-id="1113:117">Маркетинг</li><li class="tag--infographic" data-node-id="1113:119">Инфографика</li></ul>
   </header>
   <section class="project" aria-label="Отзывы и сайт Лиссы Миляевой">
