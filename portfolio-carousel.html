@@ -362,7 +362,7 @@ body { min-height: 100svh; }
       <div class="stage">
         <div class="flip">
           <div class="face is-current"><img alt="Главный экран Лиссы Миляевой" width="1892" height="975" draggable="false" src="case-assets/asset-6.webp"><span></span></div>
-          <div class="face"><img alt="" width="1892" height="975" draggable="false"><span></span></div>
+          <div class="face" aria-hidden="true"><img alt="" width="1892" height="975" draggable="false"><span></span></div>
         </div>
         <button class="hit previous" aria-label="Предыдущий слайд"></button>
         <button class="hit next" aria-label="Следующий слайд"></button>
@@ -386,6 +386,9 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let index = 0;
 let activeFace = 0;
 let busy = false;
+let queuedSlide;
+let manualOverride = false;
+const slideCues = [];
 let visible = false;
 let introDone = false;
 let autoplayTimer;
@@ -395,14 +398,14 @@ const slideFade = 1500;
 function scheduleSlide() {
   clearTimeout(autoplayTimer);
   if (!introDone || !visible || document.hidden || reducedMotion.matches || stage.matches(":focus-within")) return;
-  autoplayTimer = setTimeout(() => change(1), slideHold);
+  autoplayTimer = setTimeout(() => selectSlide((index + 1) % slides.length), slideHold);
 }
 
-async function change(direction) {
-  if (busy) return;
+async function selectSlide(next) {
+  if (busy) { queuedSlide = next; return; }
+  if (next === index) { scheduleSlide(); return; }
   busy = true;
   clearTimeout(autoplayTimer);
-  const next = (index + direction + slides.length) % slides.length;
   const incoming = faces[1 - activeFace];
   const img = incoming.querySelector("img");
   const fallback = incoming.querySelector("span");
@@ -419,10 +422,24 @@ async function change(direction) {
     fallback.textContent = title + " — файл недоступен";
   }
   faces[activeFace].classList.remove("is-current");
+  faces[activeFace].setAttribute("aria-hidden", "true");
   incoming.classList.add("is-current");
+  incoming.removeAttribute("aria-hidden");
   index = next;
   activeFace = 1 - activeFace;
-  setTimeout(() => { busy = false; scheduleSlide(); }, reducedMotion.matches ? 0 : slideFade);
+  setTimeout(() => {
+    busy = false;
+    const pending = queuedSlide;
+    queuedSlide = undefined;
+    if (pending === undefined) scheduleSlide();
+    else selectSlide(pending);
+  }, reducedMotion.matches ? 0 : slideFade);
+}
+
+function change(direction) {
+  manualOverride = true;
+  slideCues.forEach(clearTimeout);
+  selectSlide(((queuedSlide ?? index) + direction + slides.length) % slides.length);
 }
 
 document.querySelectorAll(".previous, .next").forEach(button => {
@@ -445,8 +462,8 @@ if (reducedMotion.matches) {
   const cue = [];
   const labels = [];
   const ease = "cubic-bezier(.22,.6,.32,1)";
-  function add(element, frames, delay, duration, easing = ease) {
-    const animation = element.animate(frames, { delay, duration, easing, fill: "backwards" });
+  function add(element, frames, delay, duration, easing = ease, iterations = 1) {
+    const animation = element.animate(frames, { delay, duration, easing, iterations, fill: "backwards" });
     animation.pause();
     cue.push(animation);
   }
@@ -461,10 +478,18 @@ if (reducedMotion.matches) {
   reveal(document.querySelector(".portfolio__portrait"), 150, 1500);
   document.querySelectorAll(".stats > div").forEach((stat, i) => reveal(stat, 350 + i * 240, 1250));
 
-  const revealAt = [1450, 3000, 4900, 6600];
+  // Пружина Originkit с мягким приземлением. Смена слайда начинается вместе с репликой.
+  const revealAt = [1450, 3400, 5550, 7700];
+  const replyFrames = [
+    { opacity: 0, transform: "translateY(10px) scale(.85)", easing: "cubic-bezier(.16,.67,.28,1)" },
+    { opacity: 1, transform: "translateY(-1px) scale(1.015)", offset: .72, easing: "ease-out" },
+    { opacity: 1, transform: "translateY(0) scale(1)" },
+  ];
   document.querySelectorAll(".chat > li").forEach((message, i) => {
-    reveal(message.querySelector(".chat__avatar"), revealAt[i], 1100, 6);
-    reveal(message.querySelector(".chat__text"), revealAt[i], 1100, 6);
+    for (const element of message.querySelectorAll(".chat__avatar, .chat__text")) {
+      element.style.transformOrigin = message.classList.contains("reply") ? "right center" : "left center";
+      add(element, replyFrames, revealAt[i], 1050, "linear");
+    }
     if (message.classList.contains("reply")) return;
     const indicator = document.createElement("span");
     indicator.className = "chat__typing-preview";
@@ -475,12 +500,12 @@ if (reducedMotion.matches) {
     add(indicator, [
       { opacity: 0 }, { opacity: 1, offset: .24 },
       { opacity: 1, offset: .68 }, { opacity: 0 },
-    ], revealAt[i] - 1000, 1000, "ease-in-out");
+    ], revealAt[i] - 1250, 1250, "ease-in-out");
     [...indicator.children].forEach((dot, j) => add(dot, [
-      { opacity: .45, transform: "translateY(0)" },
-      { opacity: .9, transform: "translateY(-2px)" },
-      { opacity: .45, transform: "translateY(0)" },
-    ], revealAt[i] - 900 + j * 100, 650, "ease-in-out"));
+      { opacity: .35, transform: "translateY(0)" },
+      { opacity: 1, transform: "translateY(-5px)" },
+      { opacity: .35, transform: "translateY(0)" },
+    ], revealAt[i] - 1250 + j * 180, 800, "ease-in-out", 2));
   });
   reveal(document.querySelector(".gallery"), 600, 1500);
 
@@ -489,12 +514,22 @@ if (reducedMotion.matches) {
     observer.disconnect();
     const start = document.timeline.currentTime;
     cue.forEach(animation => { animation.play(); animation.startTime = start; });
+    if (!manualOverride) {
+      slides.slice(1).forEach(([source], j) => {
+        const image = new Image();
+        image.src = source;
+        const slide = j + 1;
+        slideCues.push(setTimeout(() => selectSlide(slide), revealAt[slide]));
+      });
+    }
     Promise.allSettled(cue.map(animation => animation.finished)).then(finishIntro);
   }, { threshold: .2 });
   observer.observe(document.querySelector(".identity"));
   reducedMotion.addEventListener("change", () => {
     if (!reducedMotion.matches) { scheduleSlide(); return; }
     observer.disconnect();
+    slideCues.forEach(clearTimeout);
+    queuedSlide = undefined;
     cue.forEach(animation => animation.cancel());
     labels.forEach(label => label.remove());
     finishIntro();
