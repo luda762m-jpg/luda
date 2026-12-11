@@ -122,7 +122,13 @@
 
 @media (min-width: 861px) {
   .site-footer__grid .site-footer__logo { margin-block-start: -24px; }
-  .site-footer__inner { container-type: inline-size; }
+  .site-footer {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .site-footer__inner { width: 100%; container-type: inline-size; }
   .site-footer__contacts { text-align: end; }
   .site-footer__wordmark { font-size: 7.9cqi; }
 }
