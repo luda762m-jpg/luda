@@ -10,6 +10,7 @@
 @media (max-width: 1000px), (max-aspect-ratio: 7/5) {
   .nowg__cta {
     position: static;
+    order: 12;
     grid-column: 1 / -1;
     justify-self: start;
   }
