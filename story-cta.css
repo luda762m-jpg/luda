@@ -1,0 +1,16 @@
+.nowg__cta {
+  position: absolute;
+  left: calc(60 * var(--u));
+  top: calc(315 * var(--u));
+  min-height: 44px;
+  padding: clamp(12px, calc(18 * var(--u)), 20px) clamp(18px, calc(28 * var(--u)), 32px);
+  font-size: clamp(15px, calc(21 * var(--u)), 22px);
+}
+
+@media (max-width: 1000px), (max-aspect-ratio: 7/5) {
+  .nowg__cta {
+    position: static;
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
