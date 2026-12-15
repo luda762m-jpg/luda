@@ -995,9 +995,23 @@ document.documentElement.classList.replace('no-js', 'js');
   };
   var settle = function () {
     timer = null;
-    if (snapping || stacked.matches || !window.lenis || document.hidden) return;
+    if (snapping || document.hidden || document.documentElement.classList.contains("is-story-transition")) return;
     if (document.querySelector('.site-menu.is-open')) return;   // меню открыто — не трогаем
     if (performance.now() - lastInput < 120) { timer = setTimeout(settle, 140); return; }   // колесо ещё крутится
+    var sites = document.getElementById('sites');
+    var edge = sites && sites.getBoundingClientRect().top;
+    if (edge > 2 && edge <= window.innerHeight * .55) {
+      var top = window.scrollY + edge;
+      snapping = true;
+      if (window.lenis) {
+        window.lenis.scrollTo(top, { duration: reduce ? .01 : .75 });
+      } else {
+        window.scrollTo({ top: top, behavior: reduce ? 'auto' : 'smooth' });
+      }
+      setTimeout(function () { snapping = false; }, 900);
+      return;
+    }
+    if (stacked.matches || !window.lenis) return;
     /* по направлению прокрутки: стоило сдвинуться вперёд чуть больше, чем на шестую часть экрана, — доводим вперёд; иначе возвращаем */
     var y = window.pageYOffset, vh = window.innerHeight, dir = window.lenis.direction || 1;
     var pts = points().sort(function (p, q) { return p - q; }), behind = null, ahead = null;
