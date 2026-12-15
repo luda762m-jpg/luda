@@ -391,14 +391,13 @@ let queuedSlide;
 let manualOverride = false;
 const slideCues = [];
 let visible = false;
-let introDone = false;
 let autoplayTimer;
-const slideHold = 8000;
+const slideHold = 6000;
 const slideFade = 1500;
 
 function scheduleSlide() {
   clearTimeout(autoplayTimer);
-  if (!introDone || !visible || document.hidden || reducedMotion.matches || stage.querySelector(":focus-visible")) return;
+  if (busy || !visible || document.hidden || reducedMotion.matches || stage.querySelector(":focus-visible")) return;
   autoplayTimer = setTimeout(() => selectSlide((index + 1) % slides.length), slideHold);
 }
 
@@ -464,7 +463,7 @@ stage.addEventListener("focusout", () => setTimeout(scheduleSlide, 0));
 document.addEventListener("visibilitychange", scheduleSlide);
 new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; scheduleSlide(); }).observe(stage);
 
-const finishIntro = () => { introDone = true; scheduleSlide(); };
+const finishIntro = scheduleSlide;
 if (reducedMotion.matches) {
   finishIntro();
 } else {
@@ -524,11 +523,12 @@ if (reducedMotion.matches) {
     const start = document.timeline.currentTime;
     cue.forEach(animation => { animation.play(); animation.startTime = start; });
     if (!manualOverride) {
+      clearTimeout(autoplayTimer);
       slides.slice(1).forEach(([source], j) => {
         const image = new Image();
         image.src = source;
         const slide = j + 1;
-        slideCues.push(setTimeout(() => selectSlide(slide), revealAt[slide]));
+        slideCues.push(setTimeout(() => { if (visible && !document.hidden) selectSlide(slide); }, revealAt[slide]));
       });
     }
     Promise.allSettled(cue.map(animation => animation.finished)).then(finishIntro);

@@ -161,7 +161,7 @@
     }
   }
 
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; wake(); }).observe(track);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; track.classList.toggle("is-visible", visible); if (!visible) last = 0; wake(); }).observe(track);
   const resize = new ResizeObserver(() => { measuring = true; wake(); });
   resize.observe(frame);
   textBlocks.forEach(block => resize.observe(block));

@@ -228,6 +228,42 @@
     @media (max-width: 520px) {
       .composition { grid-template-columns: minmax(0, 1fr); }
     }
+      @media (max-width: 860px) and (prefers-reduced-motion: no-preference) {
+      .composition {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "title" "works" "action" "description";
+      }
+      .headline { grid-area: title; }
+      .order { grid-area: action; }
+      .caption { grid-area: description; }
+      .work {
+        --side: 1;
+        grid-area: works;
+        place-self: center;
+        width: min(81%, 29rem);
+        aspect-ratio: 1.94;
+        object-fit: contain;
+        animation: mobile-depth 48s linear infinite paused;
+        animation-delay: calc(-6s * var(--slot));
+      }
+      .work:nth-of-type(even) { --side: -1; }
+      .depth-track.is-visible .work { animation-play-state: running; }
+      .porcelain { --slot: 0; }
+      .theatre { --slot: 7; }
+      .burger { --slot: 6; }
+      .flowers { --slot: 5; }
+      .furniture { --slot: 4; }
+      .photographer { --slot: 3; }
+      .gallery { --slot: 2; }
+      .nikonov { --slot: 1; }
+
+      @keyframes mobile-depth {
+        0%, 100% { opacity: 1; transform: perspective(560px) translate3d(0, 0, 0); }
+        12.5% { opacity: 0; transform: perspective(560px) translate3d(calc(var(--side) * -19%), 5%, 68px) rotateY(calc(var(--side) * -11deg)); }
+        12.51%, 87.49% { opacity: 0; visibility: hidden; }
+        87.5% { opacity: 0; transform: perspective(560px) translate3d(calc(var(--side) * 24%), -8%, -230px) rotateY(calc(var(--side) * 20deg)); }
+      }
+    }
   </style>
 <link rel="stylesheet" href="../work-preview.css?v=1">
 </head>
@@ -249,6 +285,6 @@
   </main>
   </div>
   </div>
-  <script src="depth.js?v=4" defer></script>
+  <script src="depth.js?v=5" defer></script>
 </body>
 </html>
