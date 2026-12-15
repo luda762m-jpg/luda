@@ -232,6 +232,9 @@
       .composition {
         grid-template-columns: minmax(0, 1fr);
         grid-template-areas: "title" "works" "dots" "action" "description";
+        grid-template-rows: auto minmax(min-content, 1fr) auto auto auto;
+        min-height: var(--screen-height, 100svh);
+        padding-block: clamp(76px, 12svh, 110px) clamp(32px, 9svh, 80px);
         row-gap: clamp(26px, 7vw, 40px);
       }
       .headline { grid-area: title; }
@@ -241,7 +244,7 @@
         --side: 1;
         grid-area: works;
         place-self: center;
-        width: min(88%, 29rem);
+        width: min(100%, 36rem);
         aspect-ratio: 1.94;
         object-fit: contain;
         animation: mobile-depth 48s linear infinite paused;

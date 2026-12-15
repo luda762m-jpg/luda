@@ -1,5 +1,6 @@
 @media (max-width: 1000px), (max-aspect-ratio: 7/5) {
   html { scroll-snap-type: y mandatory; }
+  html.is-story-transition { scroll-snap-type: none; }
 
   main > section[id],
   .site-footer {

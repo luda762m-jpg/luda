@@ -486,6 +486,39 @@ function nowGrid(section, { reduce, onBack }) {
   item.addEventListener('click', () => { if (!open) show(); });
   item.addEventListener('keydown', (e) => { if (!open && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); show(); } });
   back.addEventListener('click', () => close(false));
+  let movingToCase = false;
+  gridEl.addEventListener('wheel', (event) => {
+    if (!open || event.ctrlKey || event.deltaY <= 0 ||
+        gridEl.scrollTop + gridEl.clientHeight < gridEl.scrollHeight - 2) return;
+    const next = section.closest('.pin-spacer')?.nextElementSibling || section.nextElementSibling;
+    if (!next || next.id !== 'case' && !next.querySelector('#case')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (movingToCase) return;
+    const root = document.documentElement;
+    const from = window.scrollY;
+    const to = from + next.getBoundingClientRect().top;
+    if (reduce) { window.scrollTo(0, to); return; }
+    movingToCase = true;
+    root.classList.add('is-story-transition');
+    if (window.lenis) {
+      window.lenis.scrollTo(to, { duration: 1.1, lock: true, onComplete: finish });
+      return;
+    }
+    const start = performance.now();
+    function advance(now) {
+      const t = Math.min((now - start) / 1100, 1);
+      const progress = t * t * (3 - 2 * t);
+      window.scrollTo(0, from + (to - from) * progress);
+      if (t < 1) requestAnimationFrame(advance);
+      else finish();
+    }
+    function finish() {
+      movingToCase = false;
+      root.classList.remove('is-story-transition');
+    }
+    requestAnimationFrame(advance);
+  }, { passive: false });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) close(false); });
   return { close, show, isOpen: () => open };
 }

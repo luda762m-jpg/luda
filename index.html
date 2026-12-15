@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="link-follow.css?v=1">
 <script defer src="link-follow.js?v=1"></script>
 <link rel="stylesheet" href="story-cta.css?v=6">
-<link rel="stylesheet" href="mobile-screens.css?v=1">
+<link rel="stylesheet" href="mobile-screens.css?v=2">
 </head>
 <body>
 <!-- Общая шапка для всего сайта: бургер-меню и монограмма слева, кнопка «Связаться со мной» справа -->
@@ -110,7 +110,7 @@
 
 <!-- Кейс сайта фотографа -->
 <section id="portfolio-case" aria-label="Кейс сайта фотографа">
-  <iframe loading="lazy" src="portfolio-carousel.html?v=10" title="Кейс сайта фотографа" style="display:block;width:100%;height:100svh;border:0"></iframe>
+  <iframe loading="lazy" src="portfolio-carousel.html?v=11" title="Кейс сайта фотографа" style="display:block;width:100%;height:100svh;border:0"></iframe>
 </section>
 <script>
   // Подстраиваем высоту кейса под содержимое, чтобы прокрутка оставалась общей.
@@ -510,7 +510,7 @@
   </figure>
 </section>
 <section id="next-site" aria-label="Ваш сайт следующий" style="background:#bdaea4">
-  <iframe src="next-site/index.html?v=13" loading="lazy" title="Ваш сайт следующий" style="display:block;width:100%;height:100svh;border:0"></iframe>
+  <iframe src="next-site/index.html?v=14" loading="lazy" title="Ваш сайт следующий" style="display:block;width:100%;height:100svh;border:0"></iframe>
 </section>
 <script>
   const nextSiteFrame = document.querySelector('#next-site iframe');
@@ -520,6 +520,8 @@
     let refresh;
     const fit = () => {
       const narrow = nextSiteFrame.clientWidth <= 860;
+      const screen = nextSiteFrame.parentElement.clientHeight + 'px';
+      if (content.style.getPropertyValue('--screen-height') !== screen) content.style.setProperty('--screen-height', screen);
       const height = narrow ? Math.max(nextSiteFrame.parentElement.clientHeight, Math.ceil(content.getBoundingClientRect().height)) + 'px' : '100svh';
       if (nextSiteFrame.style.height === height) return;
       nextSiteFrame.style.height = height;
@@ -601,6 +603,6 @@
 <script src="sites.js?v=16"></script>
 <script type="module" src="show.js?v=52"></script>
 <script type="module" src="gallery.js?v=27"></script>
-<script type="module" src="story3d.js?v=63"></script>
+<script type="module" src="story3d.js?v=64"></script>
 </body>
 </html>

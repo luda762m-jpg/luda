@@ -65,7 +65,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 400 var(--bod
 .chat .reply .chat__text { background: #873d19; color: #e8e8e8; }
 .gallery { width: min(100%, 562px); margin: clamp(.75rem, .45rem + .8vw, 1.5rem) auto 0; }
 .stage { position: relative; aspect-ratio: 1.94; perspective: 900px; overflow: clip; isolation: isolate; }
-.flip { width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .6s ease-in-out; }
+.flip { width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 1.3s cubic-bezier(.42, 0, .35, 1); }
 .face:nth-child(2) { transform: rotateY(180deg); }
 .chat__typing-preview {
   position: absolute;
@@ -392,8 +392,8 @@ let manualOverride = false;
 const slideCues = [];
 let visible = false;
 let autoplayTimer;
-const slideHold = 6000;
-const slideTurn = 620;
+const slideHold = 7000;
+const slideTurn = 1320;
 
 function scheduleSlide() {
   clearTimeout(autoplayTimer);
