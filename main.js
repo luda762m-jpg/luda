@@ -189,7 +189,7 @@ document.documentElement.classList.replace('no-js', 'js');
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   gsap.registerPlugin(ScrollTrigger);
 
-  if (window.Lenis) {
+  if (window.Lenis && !window.matchMedia('(max-width: 1000px), (max-aspect-ratio: 7/5)').matches) {
     var lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
     window.lenis = lenis; // нужен меню для плавного перехода к блокам
     lenis.on('scroll', ScrollTrigger.update);
@@ -867,7 +867,7 @@ document.documentElement.classList.replace('no-js', 'js');
         if (id === '#top') return 0;
         var host = target.parentElement && target.parentElement.classList.contains('pin-spacer') ? target.parentElement : target;
         var y = host.getBoundingClientRect().top + window.scrollY;
-        if (host === target) {
+        if (host === target && !window.matchMedia('(max-width: 1000px), (max-aspect-ratio: 7/5)').matches) {
           var top0 = target.getBoundingClientRect().top, first = Infinity;
           target.querySelectorAll('h2, h3, p, .about__count').forEach(function (el) {
             var r = el.getBoundingClientRect();

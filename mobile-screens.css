@@ -1,0 +1,22 @@
+@media (max-width: 1000px), (max-aspect-ratio: 7/5) {
+  html { scroll-snap-type: y mandatory; }
+
+  main > section[id],
+  .site-footer {
+    box-sizing: border-box;
+    height: 100svh;
+    height: 100dvh;
+    min-height: 0;
+    margin-block: 0;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: auto;
+    scrollbar-width: thin;
+    align-content: safe center;
+  }
+
+  main > :is(#top, #story) { overflow: clip; }
+  .site-footer { padding-block-start: clamp(80px, 12svh, 80pt); }
+}

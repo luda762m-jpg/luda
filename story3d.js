@@ -398,7 +398,7 @@ async function init() {
   let quietUntil = 0;
   if (window.ScrollTrigger) ['refreshInit', 'refresh'].forEach(ev => window.ScrollTrigger.addEventListener(ev, () => { quietUntil = performance.now() + 700; }));
   window.addEventListener('resize', () => { quietUntil = performance.now() + 900; });
-  if (window.ScrollTrigger) {
+  if (window.ScrollTrigger && !stacked) {
     window.ScrollTrigger.create({
       trigger: section, start: 'top top', end: '+=110%', pin: true, pinSpacing: true, refreshPriority: -2,
       onUpdate: (self) => { if (self.progress > 0.08 && self.direction > 0 && performance.now() > quietUntil) go(); },

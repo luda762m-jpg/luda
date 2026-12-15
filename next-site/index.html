@@ -177,14 +177,14 @@
     }
 
     @media (max-width: 860px) {
-      .preview { align-items: start; }
+      .preview { align-items: safe center; min-height: 100dvh; }
 
       .composition {
         display: grid;
         width: min(100%, 46rem);
         aspect-ratio: auto;
         padding: clamp(1.25rem, 4vw, 2rem);
-        padding-block: var(--screen-gutter);
+        padding-block: clamp(24px, 8svh, var(--screen-gutter));
         gap: clamp(.85rem, 3vw, 1.5rem);
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
