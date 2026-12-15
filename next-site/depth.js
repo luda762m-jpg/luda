@@ -33,6 +33,54 @@
   let pointerX = 0, pointerY = 0, bendX = 0, bendY = 0;
   let visible = false, measuring = true;
 
+  const mobileDots = document.createElement('div');
+  mobileDots.className = 'mobile-work-dots';
+  mobileDots.setAttribute('role', 'group');
+  mobileDots.setAttribute('aria-label', 'Работы');
+  frame.append(mobileDots);
+  frame.classList.add('is-paginated');
+
+  const mobileAnimations = () => originals.map(image =>
+    image.getAnimations().find(animation => animation.animationName === 'mobile-depth'));
+
+  let activeDot = -1;
+  let dotsTimer;
+  const setDot = index => {
+    if (activeDot === index) return;
+    if (activeDot >= 0) dots[activeDot].removeAttribute('aria-current');
+    dots[index].setAttribute('aria-current', 'true');
+    activeDot = index;
+  };
+  const slotLength = animation => animation.effect.getTiming().duration / originals.length;
+  const dots = originals.map((image, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-label', image.alt);
+    button.addEventListener('click', () => {
+      const animations = mobileAnimations();
+      if (!animations[0]) return;
+      const length = slotLength(animations[0]);
+      const time = (index + .5) * length;
+      animations.forEach(animation => { if (animation) animation.currentTime = time; });
+      setDot(index);
+    });
+    mobileDots.append(button);
+    return button;
+  });
+  const syncDot = () => {
+    const animation = mobileAnimations()[0];
+    if (animation?.currentTime == null) return;
+    setDot(Math.floor(animation.currentTime / slotLength(animation)) % dots.length);
+  };
+  const configureDots = () => {
+    clearInterval(dotsTimer);
+    if (!desktop.matches && !reduced.matches && visible && !document.hidden) {
+      syncDot();
+      dotsTimer = setInterval(syncDot, 120);
+    }
+  };
+  setDot(0);
+
   function measure() {
     width = frame.clientWidth;
     height = frame.clientHeight;
@@ -161,7 +209,7 @@
     }
   }
 
-  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; track.classList.toggle("is-visible", visible); if (!visible) last = 0; wake(); }).observe(track);
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; track.classList.toggle("is-visible", visible); if (!visible) last = 0; configureDots(); wake(); }).observe(track);
   const resize = new ResizeObserver(() => { measuring = true; wake(); });
   resize.observe(frame);
   textBlocks.forEach(block => resize.observe(block));
@@ -169,7 +217,7 @@
     wheelSpeed = clamp(wheelSpeed + Math.sign(event.deltaY) * .32, -.7, 1.15);
     wake();
   }, { passive: true });
-  document.addEventListener('visibilitychange', () => { last = 0; if (document.hidden) release(); else wake(); });
+  document.addEventListener('visibilitychange', () => { configureDots(); last = 0; if (document.hidden) release(); else wake(); });
   frame.addEventListener('pointermove', (event) => {
     if (event.pointerType === 'touch') return;
     const rect = frame.getBoundingClientRect();
@@ -187,6 +235,8 @@
   addEventListener('pointerup', (event) => { if (event.pointerId === pointerId) release(); });
   addEventListener('pointercancel', release);
   addEventListener('blur', release);
+  desktop.addEventListener('change', configureDots);
+  reduced.addEventListener('change', configureDots);
   desktop.addEventListener('change', configure);
   reduced.addEventListener('change', configure);
   configure();
