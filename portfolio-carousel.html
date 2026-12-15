@@ -65,9 +65,8 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 400 var(--bod
 .chat .reply .chat__text { background: #873d19; color: #e8e8e8; }
 .gallery { width: min(100%, 562px); margin: clamp(.75rem, .45rem + .8vw, 1.5rem) auto 0; }
 .stage { position: relative; aspect-ratio: 1.94; perspective: 900px; overflow: clip; isolation: isolate; }
-.flip { width: 100%; height: 100%; }
-.face { opacity: 0; transition: opacity 1.5s cubic-bezier(.42,0,.58,1); }
-.face.is-current { opacity: 1; }
+.flip { width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .6s ease-in-out; }
+.face:nth-child(2) { transform: rotateY(180deg); }
 .chat__typing-preview {
   position: absolute;
   inset-inline-start: 0;
@@ -87,27 +86,12 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 400 var(--bod
   border-radius: 50%;
   background: #121f22;
 }
-.face { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
+.face { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; backface-visibility: hidden; }
 .face img { width: 100%; height: 100%; display: block; object-fit: contain; }
 .face img[hidden] { display: none; }
 .face span { padding: .75rem; text-align: center; }
 .hit { position: absolute; inset: 0 auto 0 0; width: 50%; min-height: 44px; border: 0; background: transparent; cursor: pointer; }
 .hit.next { left: auto; right: 0; }
-.hit span {
-  position: absolute;
-  top: 50%;
-  left: 8px;
-  translate: 0 -50%;
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: rgb(26 44 48 / .86);
-  color: #e8dcc8;
-  font: 24px/1 system-ui, sans-serif;
-}
-.hit.next span { left: auto; right: 8px; }
 .hit:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; }
 .hit:active { border-bottom: .2rem solid var(--accent); }
 .stats { grid-area: stats; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: clamp(1.25rem, .7rem + 2.18vw, 3.3125rem); }
@@ -127,7 +111,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 400 var(--bod
   .portfolio { grid-template-columns: minmax(0, 43%) minmax(0, 22%) minmax(0, 1fr); grid-template-areas: "project identity identity" "project stats portrait"; grid-template-rows: auto 1fr; padding-right: 0; }
   .portfolio__portrait { width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) { .face { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .flip { transition: none; } }
 
 /* На невысоком экране уменьшаем вертикальный ритм, сохраняя блоки в потоке. */
 @media (min-width: 64rem) and (max-height: 1000px) {
@@ -380,8 +364,8 @@ body { min-height: 100svh; }
           <div class="face is-current"><img alt="Главный экран Лиссы Миляевой" width="1892" height="975" draggable="false" src="case-assets/asset-6.webp"><span></span></div>
           <div class="face" aria-hidden="true"><img alt="" width="1892" height="975" draggable="false"><span></span></div>
         </div>
-        <button class="hit previous" aria-label="Предыдущий слайд"><span aria-hidden="true">‹</span></button>
-        <button class="hit next" aria-label="Следующий слайд"><span aria-hidden="true">›</span></button>
+        <button class="hit previous" aria-label="Предыдущий слайд"></button>
+        <button class="hit next" aria-label="Следующий слайд"></button>
       </div>
     </section>
   </section>
@@ -401,6 +385,7 @@ const faces = [...flip.children];
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let index = 0;
 let activeFace = 0;
+let turns = 0;
 let busy = false;
 let queuedSlide;
 let manualOverride = false;
@@ -408,7 +393,7 @@ const slideCues = [];
 let visible = false;
 let autoplayTimer;
 const slideHold = 6000;
-const slideFade = 1500;
+const slideTurn = 620;
 
 function scheduleSlide() {
   clearTimeout(autoplayTimer);
@@ -416,8 +401,8 @@ function scheduleSlide() {
   autoplayTimer = setTimeout(() => selectSlide((index + 1) % slides.length), slideHold);
 }
 
-async function selectSlide(next) {
-  if (busy) { queuedSlide = next; return; }
+async function selectSlide(next, direction = 1) {
+  if (busy) { queuedSlide = { next, direction }; return; }
   if (next === index) { scheduleSlide(); return; }
   busy = true;
   clearTimeout(autoplayTimer);
@@ -450,19 +435,21 @@ async function selectSlide(next) {
   incoming.removeAttribute("aria-hidden");
   index = next;
   activeFace = 1 - activeFace;
+  turns += direction;
+  flip.style.transform = 'rotateY(' + turns * 180 + 'deg)';
   setTimeout(() => {
     busy = false;
     const pending = queuedSlide;
     queuedSlide = undefined;
     if (pending === undefined) scheduleSlide();
-    else selectSlide(pending);
-  }, reducedMotion.matches ? 0 : slideFade);
+    else selectSlide(pending.next, pending.direction);
+  }, reducedMotion.matches ? 0 : slideTurn);
 }
 
 function change(direction) {
   manualOverride = true;
   slideCues.forEach(clearTimeout);
-  selectSlide(((queuedSlide ?? index) + direction + slides.length) % slides.length);
+  selectSlide(((queuedSlide?.next ?? index) + direction + slides.length) % slides.length, direction);
 }
 
 document.querySelectorAll(".previous, .next").forEach(button => {
