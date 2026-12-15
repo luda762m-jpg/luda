@@ -151,11 +151,15 @@ async function init() {
   const stacked = window.matchMedia('(max-width: 1000px), (max-aspect-ratio: 7/5)').matches;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if ((await window.portfolioHasFast3D?.()) === false) { section.classList.add('no-gl'); return; }
+  const showWithout3D = () => {
+    section.classList.add('no-gl');
+    nowGrid(section, { reduce });
+  };
+  if ((await window.portfolioHasFast3D?.()) === false) { showWithout3D(); return; }
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  } catch (e) { section.classList.add('no-gl'); return; }
+  } catch (e) { showWithout3D(); return; }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, stacked ? 1.5 : 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
