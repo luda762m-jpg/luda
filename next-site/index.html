@@ -232,6 +232,7 @@
       .composition {
         grid-template-columns: minmax(0, 1fr);
         grid-template-areas: "title" "works" "action" "description";
+        row-gap: clamp(26px, 7vw, 40px);
       }
       .headline { grid-area: title; }
       .order { grid-area: action; }
@@ -240,7 +241,7 @@
         --side: 1;
         grid-area: works;
         place-self: center;
-        width: min(81%, 29rem);
+        width: min(88%, 29rem);
         aspect-ratio: 1.94;
         object-fit: contain;
         animation: mobile-depth 48s linear infinite paused;
@@ -258,10 +259,10 @@
       .nikonov { --slot: 1; }
 
       @keyframes mobile-depth {
-        0%, 100% { opacity: 1; transform: perspective(560px) translate3d(0, 0, 0); }
-        12.5% { opacity: 0; transform: perspective(560px) translate3d(calc(var(--side) * -19%), 5%, 68px) rotateY(calc(var(--side) * -11deg)); }
-        12.51%, 87.49% { opacity: 0; visibility: hidden; }
-        87.5% { opacity: 0; transform: perspective(560px) translate3d(calc(var(--side) * 24%), -8%, -230px) rotateY(calc(var(--side) * 20deg)); }
+        0% { opacity: 0; transform: perspective(620px) translate3d(calc(var(--side) * 7%), 0, -100px) rotateY(calc(var(--side) * 9deg)); }
+        3%, 8.5% { opacity: 1; }
+        12.5% { opacity: 0; transform: perspective(620px) translate3d(0, 0, 0); }
+        12.51%, 100% { opacity: 0; visibility: hidden; }
       }
     }
   </style>

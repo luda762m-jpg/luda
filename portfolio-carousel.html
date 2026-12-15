@@ -93,6 +93,21 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 400 var(--bod
 .face span { padding: .75rem; text-align: center; }
 .hit { position: absolute; inset: 0 auto 0 0; width: 50%; min-height: 44px; border: 0; background: transparent; cursor: pointer; }
 .hit.next { left: auto; right: 0; }
+.hit span {
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgb(26 44 48 / .86);
+  color: #e8dcc8;
+  font: 24px/1 system-ui, sans-serif;
+}
+.hit.next span { left: auto; right: 8px; }
 .hit:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; }
 .hit:active { border-bottom: .2rem solid var(--accent); }
 .stats { grid-area: stats; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: clamp(1.25rem, .7rem + 2.18vw, 3.3125rem); }
@@ -365,8 +380,8 @@ body { min-height: 100svh; }
           <div class="face is-current"><img alt="Главный экран Лиссы Миляевой" width="1892" height="975" draggable="false" src="case-assets/asset-6.webp"><span></span></div>
           <div class="face" aria-hidden="true"><img alt="" width="1892" height="975" draggable="false"><span></span></div>
         </div>
-        <button class="hit previous" aria-label="Предыдущий слайд"></button>
-        <button class="hit next" aria-label="Следующий слайд"></button>
+        <button class="hit previous" aria-label="Предыдущий слайд"><span aria-hidden="true">‹</span></button>
+        <button class="hit next" aria-label="Следующий слайд"><span aria-hidden="true">›</span></button>
       </div>
     </section>
   </section>
@@ -397,7 +412,7 @@ const slideFade = 1500;
 
 function scheduleSlide() {
   clearTimeout(autoplayTimer);
-  if (busy || !visible || document.hidden || reducedMotion.matches || stage.querySelector(":focus-visible")) return;
+  if (busy || !visible || document.hidden || stage.querySelector(":focus-visible")) return;
   autoplayTimer = setTimeout(() => selectSlide((index + 1) % slides.length), slideHold);
 }
 
@@ -523,7 +538,6 @@ if (reducedMotion.matches) {
     const start = document.timeline.currentTime;
     cue.forEach(animation => { animation.play(); animation.startTime = start; });
     if (!manualOverride) {
-      clearTimeout(autoplayTimer);
       slides.slice(1).forEach(([source], j) => {
         const image = new Image();
         image.src = source;
