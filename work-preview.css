@@ -17,9 +17,6 @@
 .show__flat,
 .dg__frame,
 .dg__pic,
-.sites__face,
-.sites__back,
-.sites__shot,
 .project .face img {
   border-radius: var(--work-preview-radius);
 }

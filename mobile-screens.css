@@ -2,7 +2,7 @@
   html { scroll-snap-type: y mandatory; }
   html.is-story-transition { scroll-snap-type: none; }
 
-  main > section[id],
+  main > section[id]:not(#sites),
   .site-footer {
     box-sizing: border-box;
     height: 100svh;
@@ -17,6 +17,8 @@
     scrollbar-width: thin;
     align-content: safe center;
   }
+
+  #sites { scroll-snap-align: start; scroll-snap-stop: always; }
 
   main > :is(#top, #story) { overflow: clip; }
   .site-footer { padding-block-start: clamp(80px, 12svh, 80pt); }
