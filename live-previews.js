@@ -1,44 +1,28 @@
 (() => {
   const grid = document.querySelector('.nowg__grid');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const viewportWidth = 1440;
   const previews = new Map();
-
-  const resize = new ResizeObserver(entries => {
-    for (const { target, contentRect } of entries) {
-      const frame = target.querySelector('iframe');
-      if (!frame || !contentRect.width) continue;
-      const scale = contentRect.width / viewportWidth;
-      frame.style.setProperty('--live-preview-scale', scale);
-      frame.style.height = Math.ceil(contentRect.height / scale) + 'px';
-    }
-  });
 
   function update(preview) {
     const shouldPlay = preview.visible && grid.classList.contains('is-open') &&
       !document.hidden && !motion.matches;
     if (!shouldPlay) {
-      preview.frame?.remove();
-      preview.frame = null;
+      preview.video?.pause();
+      preview.video?.classList.remove('is-playing');
       return;
     }
-    if (preview.frame) return;
-
-    const frame = document.createElement('iframe');
-    frame.title = preview.image.alt;
-    frame.tabIndex = -1;
-    frame.setAttribute('aria-hidden', 'true');
-    frame.setAttribute('inert', '');
-    frame.width = viewportWidth;
-    const { width, height } = preview.media.getBoundingClientRect();
-    const scale = width / viewportWidth;
-    if (!scale) return;
-    frame.style.height = Math.ceil(height / scale) + 'px';
-    frame.style.setProperty('--live-preview-scale', scale);
-    frame.addEventListener('load', () => frame.classList.add('is-loaded'), { once: true });
-    frame.src = preview.url;
-    preview.frame = frame;
-    preview.media.append(frame);
+    if (!preview.video) {
+      const video = document.createElement('video');
+      video.muted = true;
+      video.loop = true;
+      video.playsInline = true;
+      video.setAttribute('aria-hidden', 'true');
+      video.addEventListener('playing', () => video.classList.add('is-playing'));
+      video.src = preview.card.dataset.livePreview;
+      preview.card.append(video);
+      preview.video = video;
+    }
+    preview.video.play().catch(() => {});
   }
 
   const observer = new IntersectionObserver(entries => {
@@ -51,13 +35,8 @@
 
   for (const card of grid.querySelectorAll('[data-live-preview]')) {
     const image = card.querySelector('img');
-    const media = document.createElement('div');
-    media.className = 'nowg-live-preview';
-    image.before(media);
-    media.append(image);
-    previews.set(media, { media, image, url: card.dataset.livePreview, visible: false, frame: null });
-    observer.observe(media);
-    resize.observe(media);
+    previews.set(image, { card, visible: false, video: null });
+    observer.observe(image);
   }
 
   const sync = () => previews.forEach(update);

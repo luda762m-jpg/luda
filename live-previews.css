@@ -1,17 +1,13 @@
-.nowg-live-preview {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--work-preview-radius);
-}
-.nowg-live-preview iframe {
+.nowg__cell video {
   position: absolute;
   inset: 0 auto auto 0;
   display: block;
-  border: 0;
+  width: 100%;
+  aspect-ratio: var(--ar);
+  object-fit: cover;
+  border-radius: var(--work-preview-radius);
   pointer-events: none;
-  transform-origin: top left;
-  transform: scale(var(--live-preview-scale, 0));
   opacity: 0;
   transition: opacity .25s ease;
 }
-.nowg-live-preview iframe.is-loaded { opacity: 1; }
+.nowg__cell video.is-playing { opacity: 1; }
