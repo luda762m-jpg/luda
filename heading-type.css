@@ -1,0 +1,14 @@
+.say,
+.works__title,
+.approach__title,
+.story__title,
+.nowg__gtitle,
+.show__title,
+.dg__title,
+.dg__item-title,
+#footer-title,
+.portfolio .identity h1,
+.composition .headline {
+  font-weight: 400;
+  letter-spacing: normal;
+}
