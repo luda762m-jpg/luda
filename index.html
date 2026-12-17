@@ -147,7 +147,8 @@
           min-height: var(--case-viewport, 100svh);
           padding: var(--case-top) var(--case-edge) var(--case-bottom);
           grid-template-rows: auto 1fr;
-          row-gap: clamp(.85rem, .45rem + .65vw, 1.5rem);
+          --case-row-gap: clamp(.85rem, .45rem + .65vw, 1.5rem);
+          row-gap: var(--case-row-gap);
         }
         .project { display: flex; flex-direction: column; padding-top: 0; }
         .project .chat { flex: 1 0 auto; }
@@ -156,9 +157,11 @@
         .chat__text { border-radius: 40px; background: #CFC0B1; color: #121f22; }
         .chat .reply .chat__text { background: #873D19; color: var(--text); }
         .portfolio__summary .stats {
+          margin-block-start: calc(-1 * var(--case-row-gap));
           justify-content: space-between;
           gap: clamp(.625rem, calc(20 * var(--case-unit)), 1.5rem);
         }
+        .portfolio__summary .stats::before { content: ""; }
         .stats dt, .stats__label, .stats small { color: var(--text); }
         .stats dt { font-size: clamp(2.5rem, calc(88 * var(--case-unit)), 6rem); }
         .stats__label { font-size: calc(clamp(1.125rem, calc(32 * var(--case-unit)), 2.5rem) - 2pt); }
