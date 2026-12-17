@@ -1,0 +1,17 @@
+.nowg-live-preview {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--work-preview-radius);
+}
+.nowg-live-preview iframe {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  border: 0;
+  pointer-events: none;
+  transform-origin: top left;
+  transform: scale(var(--live-preview-scale, 0));
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+.nowg-live-preview iframe.is-loaded { opacity: 1; }
