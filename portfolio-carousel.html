@@ -98,7 +98,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 400 var(--bod
 .stats dt { color: #fff; font-size: clamp(3rem, 1.15rem + 4.05vw, 6rem); line-height: 1.1; letter-spacing: -.02em; }
 .stats dd { margin: 0; overflow-wrap: normal; word-break: normal; }
 .stats__label { display: block; color: #fff; font-size: clamp(1.25rem, .65rem + 1.54vw, 2.5rem); font-weight: 500; line-height: 1; letter-spacing: .02em; }
-.stats small { display: block; margin-top: .125rem; color: #fff; font-size: var(--small); font-style: italic; line-height: 1.2; }
+.stats small { display: block; margin-top: .125rem; color: #fff; font-size: calc(var(--small) * .85); font-style: normal; line-height: 1.2; }
 .portfolio__portrait { grid-area: portrait; width: min(100%, 26rem); margin: 0; align-self: end; justify-self: end; min-width: 0; }
 .portfolio__portrait-image { display: block; width: 100%; height: auto; }
 @media (min-width: 64rem) {
@@ -127,7 +127,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 400 var(--bod
   .stats { gap: clamp(.8rem, .2rem + 2.1svh, 2.1rem); }
   .stats dt { font-size: clamp(2.5rem, 1.1rem + 7.2svh, 5.5rem); }
   .stats__label { font-size: clamp(1.25rem, .45rem + 2.95svh, 2.15rem); }
-  .stats small { font-size: clamp(.875rem, .55rem + 1.05svh, 1.125rem); }
+  .stats small { font-size: calc(clamp(.875rem, .55rem + 1.05svh, 1.125rem) * .85); }
   .portfolio__portrait-image { max-height: 69svh; object-fit: contain; object-position: right bottom; }
 }
 /* На телефоне портрет и показатели делят один ряд. Переписка и галерея идут ниже. */
@@ -150,7 +150,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 400 var(--bod
   .stats { gap: clamp(.75rem, .45rem + 1vw, 1.5rem); }
   .stats dt { font-size: clamp(2.375rem, 1.55rem + 3.5vw, 4.5rem); }
   .stats__label { font-size: clamp(1.25rem, 1rem + 1.06vw, 1.75rem); line-height: 1.25; letter-spacing: 0; }
-  .stats small { font-size: clamp(.875rem, .75rem + .53vw, 1rem); line-height: 1.4; }
+  .stats small { font-size: calc(clamp(.875rem, .75rem + .53vw, 1rem) * .85); line-height: 1.4; }
   .chat li { width: min(94%, 681px); }
   .chat .reply { width: min(90%, 533px); }
   .chat__text { border-radius: clamp(1rem, .7rem + 1.3vw, 2rem); }
@@ -239,7 +239,7 @@ body { min-height: 100svh; }
   .identity__initial { font-size: clamp(2.125rem, 1.25rem + 3vw, 4rem); }
   .stats dt { font-size: clamp(1.875rem, 1.1rem + 3.2vw, 3.625rem); }
   .stats__label { font-size: clamp(.875rem, .68rem + .8vw, 1.25rem); }
-  .stats small { font-size: clamp(.75rem, .63rem + .52vw, 1rem); }
+  .stats small { font-size: calc(clamp(.75rem, .63rem + .52vw, 1rem) * .85); }
 }
 @media (min-width: 64rem) and (max-width: 79.99rem) {
   /* На промежуточной ширине портрет и показатели остаются в одной строке. */
