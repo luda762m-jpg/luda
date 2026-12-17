@@ -110,7 +110,7 @@
 
 <!-- Кейс сайта фотографа -->
 <section id="portfolio-case" aria-label="Кейс сайта фотографа">
-  <iframe loading="lazy" src="portfolio-carousel.html?v=16" title="Кейс сайта фотографа" style="display:block;width:100%;height:100svh;border:0"></iframe>
+  <iframe loading="lazy" src="portfolio-carousel.html?v=17" title="Кейс сайта фотографа" style="display:block;width:100%;height:100svh;border:0"></iframe>
 </section>
 <script>
   // Подстраиваем высоту кейса под содержимое, чтобы прокрутка оставалась общей.
@@ -161,7 +161,7 @@
         }
         .stats dt, .stats__label, .stats small { color: var(--text); }
         .stats dt { font-size: clamp(2.5rem, calc(88 * var(--case-unit)), 6rem); }
-        .stats__label { font-size: clamp(1.125rem, calc(32 * var(--case-unit)), 2.5rem); }
+        .stats__label { font-size: calc(clamp(1.125rem, calc(32 * var(--case-unit)), 2.5rem) - 2pt); }
         .stats small { font-size: calc(clamp(.875rem, calc(22 * var(--case-unit)), 1.25rem) * .85); }
         .portfolio__summary .portfolio__portrait {
           width: auto;

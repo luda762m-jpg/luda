@@ -97,7 +97,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 400 var(--bod
 .stats { font-family: Inter, sans-serif; grid-area: stats; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: clamp(1.25rem, .7rem + 2.18vw, 3.3125rem); }
 .stats dt { color: #fff; font-size: clamp(3rem, 1.15rem + 4.05vw, 6rem); line-height: 1.1; letter-spacing: -.02em; }
 .stats dd { margin: 0; overflow-wrap: normal; word-break: normal; }
-.stats__label { display: block; color: #fff; font-size: clamp(1.25rem, .65rem + 1.54vw, 2.5rem); font-weight: 500; line-height: 1; letter-spacing: .02em; }
+.stats__label { display: block; color: #fff; font-size: calc(clamp(1.25rem, .65rem + 1.54vw, 2.5rem) - 2pt); font-weight: 400; line-height: 1; letter-spacing: .02em; }
 .stats small { display: block; margin-top: .125rem; color: #fff; font-size: calc(var(--small) * .85); font-style: normal; line-height: 1.2; }
 .portfolio__portrait { grid-area: portrait; width: min(100%, 26rem); margin: 0; align-self: end; justify-self: end; min-width: 0; }
 .portfolio__portrait-image { display: block; width: 100%; height: auto; }
@@ -126,7 +126,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 400 var(--bod
   .tags li { padding-block: clamp(.25rem, .12rem + .45svh, .5625rem); }
   .stats { gap: clamp(.8rem, .2rem + 2.1svh, 2.1rem); }
   .stats dt { font-size: clamp(2.5rem, 1.1rem + 7.2svh, 5.5rem); }
-  .stats__label { font-size: clamp(1.25rem, .45rem + 2.95svh, 2.15rem); }
+  .stats__label { font-size: calc(clamp(1.25rem, .45rem + 2.95svh, 2.15rem) - 2pt); }
   .stats small { font-size: calc(clamp(.875rem, .55rem + 1.05svh, 1.125rem) * .85); }
   .portfolio__portrait-image { max-height: 69svh; object-fit: contain; object-position: right bottom; }
 }
@@ -149,7 +149,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 400 var(--bod
   .portfolio__portrait-image { max-height: clamp(12rem, 7rem + 25vw, 29rem); object-fit: contain; object-position: right center; }
   .stats { gap: clamp(.75rem, .45rem + 1vw, 1.5rem); }
   .stats dt { font-size: clamp(2.375rem, 1.55rem + 3.5vw, 4.5rem); }
-  .stats__label { font-size: clamp(1.25rem, 1rem + 1.06vw, 1.75rem); line-height: 1.25; letter-spacing: 0; }
+  .stats__label { font-size: calc(clamp(1.25rem, 1rem + 1.06vw, 1.75rem) - 2pt); line-height: 1.25; letter-spacing: 0; }
   .stats small { font-size: calc(clamp(.875rem, .75rem + .53vw, 1rem) * .85); line-height: 1.4; }
   .chat li { width: min(94%, 681px); }
   .chat .reply { width: min(90%, 533px); }
@@ -233,12 +233,12 @@ body { min-height: 100svh; }
   padding: clamp(.25rem, .17rem + .24vw, .5rem) clamp(.55rem, .36rem + .63vw, 1.25rem);
   font-size: clamp(.75rem, .65rem + .42vw, 1.125rem);
 }
-.stats__label { font-size: clamp(1rem, .65rem + 1.12vw, 1.8rem); line-height: 1.18; letter-spacing: 0; word-break: normal; overflow-wrap: normal; }
+.stats__label { font-size: calc(clamp(1rem, .65rem + 1.12vw, 1.8rem) - 2pt); line-height: 1.18; letter-spacing: 0; word-break: normal; overflow-wrap: normal; }
 @media (max-width: 79.99rem) {
   .identity h1 { font-size: clamp(1.625rem, 1.05rem + 2vw, 2.75rem); }
   .identity__initial { font-size: clamp(2.125rem, 1.25rem + 3vw, 4rem); }
   .stats dt { font-size: clamp(1.875rem, 1.1rem + 3.2vw, 3.625rem); }
-  .stats__label { font-size: clamp(.875rem, .68rem + .8vw, 1.25rem); }
+  .stats__label { font-size: calc(clamp(.875rem, .68rem + .8vw, 1.25rem) - 2pt); }
   .stats small { font-size: calc(clamp(.75rem, .63rem + .52vw, 1rem) * .85); }
 }
 @media (min-width: 64rem) and (max-width: 79.99rem) {
@@ -321,7 +321,7 @@ body { min-height: 100svh; }
     object-fit: contain;
     object-position: right top;
   }
-  .stats__label { font-size: clamp(.75rem, .58rem + .8vw, .95rem); }
+  .stats__label { font-size: calc(clamp(.75rem, .58rem + .8vw, .95rem) - 2pt); }
 }
 /* Начертание и инициалы с экрана «Обо мне», имя и фамилия в одну строку. */
 .portfolio .identity h1 {
