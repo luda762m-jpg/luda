@@ -74,3 +74,29 @@
     width: 1.03em;
   }
 }
+
+:root { --hero-heading-size: calc(64 * 100vw / 1920); }
+
+.say,
+.portfolio .identity h1 {
+  font-size: var(--hero-heading-size);
+  line-height: 1.072;
+  font-kerning: none;
+  color: #BDB7B1;
+}
+
+.portfolio .identity h1 {
+  -webkit-font-smoothing: antialiased;
+}
+
+.portfolio .identity .cap {
+  font-size: 1.5em;
+}
+
+@media (max-width: 1000px), (max-aspect-ratio: 7/5) {
+  :root { --hero-heading-size: clamp(34px, 9.4vw, 64px); }
+
+  .portfolio .identity h1 {
+    font-size: min(var(--hero-heading-size), calc((100vw - 40px) / 12.5));
+  }
+}
