@@ -280,7 +280,7 @@ document.documentElement.classList.replace('no-js', 'js');
   var count = items.length;
   if (!count) return;
 
-  var SPEED = .75, SENSITIVITY = 3.5, GAP = 0.34; // 4,5° в секунду
+  var SPEED = .5, SENSITIVITY = 3.5, GAP = 0.34; // 3° в секунду
   var degPerSec = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : SPEED * 6;
   var radius = 0, rotY = 0, vel = 0, last = 0, raf = 0, visible = false, flat = false, checked = false;
   var drag = { active: false, x: 0, y: 0, decided: false, horizontal: false };
@@ -360,7 +360,7 @@ document.documentElement.classList.replace('no-js', 'js');
     /* на телефоне кольцо целиком было бы крошечным — там оно шире экрана, видны 3–4 передние работы */
     var spread = stage.clientWidth < 700 ? 2.4 : 1;
     var lo = 20, hi = availH;
-    for (var n = 0; n < 22; n++) {
+    for (var n = 0; n < 12; n++) {
       var mid = (lo + hi) / 2;
       var gm = geometry(mid);
       var v = vertical(gm, mid);
@@ -440,8 +440,7 @@ document.documentElement.classList.replace('no-js', 'js');
   stage.addEventListener('pointerup', end);
   stage.addEventListener('pointercancel', end);
 
-  layout();
-  window.addEventListener('resize', layout);
+  window.addEventListener('resize', function () { if (checked && !flat) layout(); });
   if ('IntersectionObserver' in window) {
     var wheelObserver = new IntersectionObserver(async function (entries) {
       visible = entries[0].isIntersecting;
@@ -456,11 +455,12 @@ document.documentElement.classList.replace('no-js', 'js');
           wheelObserver.disconnect();
           return;
         }
+        layout();
       }
       if (visible) start();
     }, { rootMargin: '100px' });
     wheelObserver.observe(stage);
-  } else { visible = true; start(); }
+  } else { checked = true; layout(); visible = true; start(); }
 })();
 
 /* Четвёртый блок «Мой подход»: блокнот на кольцах (notebook.js). Каждая сцена — разворот блокнота;
