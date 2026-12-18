@@ -389,7 +389,9 @@ document.documentElement.classList.replace('no-js', 'js');
     previewItems.forEach(function (item) {
       var index = Array.prototype.indexOf.call(items, item);
       var angle = Math.abs(((rotY + angles[index] + 180) % 360 + 360) % 360 - 180);
-      if (angle < nearest) { front = item; nearest = angle; }
+      var frontLimit = item.hasAttribute('data-preview-front') ?
+        (stage.dataset.activePreview === item.dataset.livePreview ? 23 : 15) : 38;
+      if (angle < nearest && angle < frontLimit) { front = item; nearest = angle; }
     });
     var active = front ? front.dataset.livePreview : '';
     if (stage.dataset.activePreview !== active) stage.dataset.activePreview = active;
