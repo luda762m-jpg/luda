@@ -1,3 +1,9 @@
+#story-title .story__reveal { white-space: nowrap; }
+
+@media (min-width: 1001px) and (min-aspect-ratio: 7/5) {
+  .story__then { max-width: calc(960 * var(--u)); }
+}
+
 @media (max-width: 1000px), (max-aspect-ratio: 7/5) {
   html { scroll-snap-type: y mandatory; }
   html.is-story-transition { scroll-snap-type: none; }
@@ -28,6 +34,7 @@
     background-position: left var(--works-header-y);
     background-repeat: no-repeat;
   }
+  #story-title { font-size: min(60px, calc((100vw - 40px) / 12)); }
   #sites { scroll-snap-align: start; scroll-snap-stop: always; }
 
   main > :is(#top, #story) { overflow: clip; }
