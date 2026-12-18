@@ -386,14 +386,18 @@ document.documentElement.classList.replace('no-js', 'js');
   var apply = function () {
     ring.style.transform = 'translateZ(' + (-radius) + 'px) rotateY(' + rotY + 'deg)';
     var front = null, nearest = 38;
+    var sides = [];
     previewItems.forEach(function (item) {
       var index = Array.prototype.indexOf.call(items, item);
       var angle = Math.abs(((rotY + angles[index] + 180) % 360 + 360) % 360 - 180);
-      var frontLimit = item.hasAttribute('data-preview-front') ?
-        (stage.dataset.activePreview === item.dataset.livePreview ? 23 : 15) : 38;
-      if (angle < nearest && angle < frontLimit) { front = item; nearest = angle; }
+      if (item.hasAttribute('data-preview-side')) {
+        if (angle <= 74) sides.push(item.dataset.livePreview);
+      } else if (angle < nearest) {
+        front = item;
+        nearest = angle;
+      }
     });
-    var active = front ? front.dataset.livePreview : '';
+    var active = sides.length ? sides.join(' ') : front ? front.dataset.livePreview : '';
     if (stage.dataset.activePreview !== active) stage.dataset.activePreview = active;
   };
 
@@ -915,6 +919,7 @@ document.documentElement.classList.replace('no-js', 'js');
     show: '.show__title', gallery: '.dg__title', sites: '.sites__title',
   };
   var active, frame = 0;
+  var mobile = matchMedia('(max-width: 1000px), (max-aspect-ratio: 7/5)');
   var set = function (key, value) {
     if (header.style.getPropertyValue(key) !== value) header.style.setProperty(key, value);
   };
@@ -946,6 +951,14 @@ document.documentElement.classList.replace('no-js', 'js');
       }
       var title = selector && active.querySelector(selector);
       if (!ink && title) ink = getComputedStyle(title).color;
+    }
+    var worksHeader = mobile.matches && active && active.id === 'works';
+    header.classList.toggle('is-works-mobile', Boolean(worksHeader));
+    if (worksHeader) {
+      var box = active.getBoundingClientRect();
+      set('--works-header-image', getComputedStyle(active).backgroundImage);
+      set('--works-header-size', box.width + 'px ' + box.height + 'px');
+      set('--works-header-y', box.top + 'px');
     }
     var palette = light ? LIGHT : DARK;
     if (!fill || fill === 'transparent' || /rgba\(.*,\s*0\)$/.test(fill)) fill = 'rgb(' + palette.bg + ')';

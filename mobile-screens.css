@@ -18,7 +18,16 @@
     align-content: safe center;
   }
 
-  #works { padding-block-start: clamp(90px, 11svh, 106px); }
+  #works { padding-block-start: clamp(108px, 13svh, 128px); }
+
+  .site-header.is-works-mobile,
+  .site-header.is-works-mobile.is-scrolled {
+    background-color: #C8BDAB;
+    background-image: var(--works-header-image);
+    background-size: var(--works-header-size);
+    background-position: left var(--works-header-y);
+    background-repeat: no-repeat;
+  }
   #sites { scroll-snap-align: start; scroll-snap-stop: always; }
 
   main > :is(#top, #story) { overflow: clip; }

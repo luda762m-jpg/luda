@@ -5,7 +5,7 @@
   const previews = new Map();
 
   function update(preview, activeWorks) {
-    const shouldPlay = preview.visible && (preview.inGrid ? grid.classList.contains('is-open') : preview === activeWorks) &&
+    const shouldPlay = preview.visible && (preview.inGrid ? grid.classList.contains('is-open') : activeWorks.has(preview)) &&
       !document.hidden && !motion.matches;
     if (!shouldPlay) {
       preview.video?.pause();
@@ -23,7 +23,7 @@
     video.muted = true;
     video.loop = true;
     video.playsInline = true;
-    video.preload = 'metadata';
+    video.preload = preview.card.hasAttribute('data-preview-side') ? 'auto' : 'metadata';
     video.defaultPlaybackRate = Number(preview.card.dataset.previewRate || 1);
     video.playbackRate = video.defaultPlaybackRate;
     video.setAttribute('aria-hidden', 'true');
@@ -51,16 +51,22 @@
 
   const sync = () => {
     const flat = works.classList.contains('is-flat');
-    let activeWorks;
+    let best;
+    const activeWorks = new Set();
+    const sources = (works.dataset.activePreview || '').split(' ');
     for (const preview of previews.values()) {
       if (preview.inGrid || !preview.visible) continue;
-      if (flat ? !activeWorks || preview.ratio > activeWorks.ratio :
-          preview.card.dataset.livePreview === works.dataset.activePreview) activeWorks = preview;
+      if (flat) {
+        if (!best || preview.ratio > best.ratio) best = preview;
+      } else if (sources.includes(preview.card.dataset.livePreview)) {
+        activeWorks.add(preview);
+      }
     }
+    if (best) activeWorks.add(best);
     previews.forEach(preview => {
-      if (preview !== activeWorks) update(preview, activeWorks);
+      if (!activeWorks.has(preview)) update(preview, activeWorks);
     });
-    if (activeWorks) update(activeWorks, activeWorks);
+    activeWorks.forEach(preview => update(preview, activeWorks));
   };
 
   const warmup = new IntersectionObserver(([entry]) => {
