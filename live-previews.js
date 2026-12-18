@@ -16,7 +16,6 @@
     if (!preview.video) {
       const video = document.createElement('video');
       if (!preview.inGrid) video.classList.add('works__face');
-      if (!preview.inGrid) video.defaultPlaybackRate = .85;
       video.muted = true;
       video.loop = true;
       video.playsInline = true;
