@@ -48,3 +48,29 @@
   font-weight: 400;
   letter-spacing: normal;
 }
+
+.works__title,
+.show__title {
+  font-size: calc(77 * var(--u));
+  line-height: 1.1;
+}
+
+.works__title .cap,
+.show__title .cap {
+  width: calc(101 * var(--u));
+  font-size: 1em;
+  line-height: 1.1;
+  margin-right: 0;
+}
+
+@media (max-width: 1000px), (max-aspect-ratio: 7/5) {
+  .works__title,
+  .show__title {
+    font-size: clamp(32px, 8.6vw, 60px);
+  }
+
+  .works__title .cap,
+  .show__title .cap {
+    width: 1.03em;
+  }
+}
