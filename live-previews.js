@@ -3,7 +3,6 @@
   const works = document.querySelector('[data-works]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const previews = new Map();
-  let candidate, settled, startTimer;
 
   function update(preview, activeWorks) {
     const shouldPlay = preview.visible && (preview.inGrid ? grid.classList.contains('is-open') : preview === activeWorks) &&
@@ -13,19 +12,26 @@
       if (preview.inGrid) preview.video?.classList.remove('is-playing');
       return;
     }
-    if (!preview.video) {
-      const video = document.createElement('video');
-      if (!preview.inGrid) video.classList.add('works__face');
-      video.muted = true;
-      video.loop = true;
-      video.playsInline = true;
-      video.setAttribute('aria-hidden', 'true');
-      video.addEventListener('playing', () => video.classList.add('is-playing'));
-      video.src = preview.card.dataset.livePreview;
-      preview.card.append(video);
-      preview.video = video;
-    }
-    preview.video.play().catch(() => {});
+    const video = prepare(preview);
+    if (video.paused) video.play().catch(() => {});
+  }
+
+  function prepare(preview) {
+    if (preview.video) return preview.video;
+    const video = document.createElement('video');
+    if (!preview.inGrid) video.classList.add('works__face');
+    video.muted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    video.defaultPlaybackRate = Number(preview.card.dataset.previewRate || 1);
+    video.playbackRate = video.defaultPlaybackRate;
+    video.setAttribute('aria-hidden', 'true');
+    video.addEventListener('playing', () => video.classList.add('is-playing'));
+    video.src = preview.card.dataset.livePreview;
+    preview.card.append(video);
+    preview.video = video;
+    return video;
   }
 
   const observer = new IntersectionObserver(entries => {
@@ -51,22 +57,21 @@
       if (flat ? !activeWorks || preview.ratio > activeWorks.ratio :
           preview.card.dataset.livePreview === works.dataset.activePreview) activeWorks = preview;
     }
-    if (candidate !== activeWorks) {
-      candidate = activeWorks;
-      settled = undefined;
-      clearTimeout(startTimer);
-      if (candidate) {
-        startTimer = setTimeout(() => {
-          settled = candidate;
-          sync();
-        }, 650);
-      }
-    }
     previews.forEach(preview => {
-      if (preview !== settled) update(preview, settled);
+      if (preview !== activeWorks) update(preview, activeWorks);
     });
-    if (settled) update(settled, settled);
+    if (activeWorks) update(activeWorks, activeWorks);
   };
+
+  const warmup = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting || motion.matches) return;
+    for (const preview of previews.values()) {
+      if (!preview.inGrid) prepare(preview);
+    }
+    warmup.disconnect();
+  }, { rootMargin: '200px 0px' });
+  warmup.observe(works);
+
   new MutationObserver(sync).observe(works, { attributes: true, attributeFilter: ['class', 'data-active-preview'] });
   new MutationObserver(sync).observe(grid, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('visibilitychange', sync);
