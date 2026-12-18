@@ -280,10 +280,11 @@ document.documentElement.classList.replace('no-js', 'js');
   var count = items.length;
   if (!count) return;
 
-  var SPEED = 1.5, SENSITIVITY = 5, GAP = 0.34; // 9° в секунду — полный оборот за 40 секунд; зазор — доля высоты плашки
+  var SPEED = .75, SENSITIVITY = 3.5, GAP = 0.34; // 4,5° в секунду
   var degPerSec = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : SPEED * 6;
   var radius = 0, rotY = 0, vel = 0, last = 0, raf = 0, visible = false, flat = false, checked = false;
   var drag = { active: false, x: 0, y: 0, decided: false, horizontal: false };
+  var angles = [], previewItems = Array.from(items).filter(function (item) { return item.hasAttribute("data-live-preview"); });
   var ratios = Array.prototype.map.call(items, function (el) { return parseFloat(el.getAttribute('data-ratio')) || 0.75; });
 
   /* Симметрия: широкие плашки (экраны сайтов, 16:9) стоят на кольце через равные углы
@@ -373,6 +374,7 @@ document.documentElement.classList.replace('no-js', 'js');
     stage.querySelector('.works__tilt').style.translate = '0 ' + ((vv.up - vv.down) / 2) + 'px';
     var g = geometry(h);
     radius = g.R;
+    angles = g.angles;
     items.forEach(function (el, i) {
       var w = g.widths[i];
       el.style.width = w + 'px';
@@ -381,18 +383,29 @@ document.documentElement.classList.replace('no-js', 'js');
     });
     apply();
   };
-  var apply = function () { ring.style.transform = 'translateZ(' + (-radius) + 'px) rotateY(' + rotY + 'deg)'; };
+  var apply = function () {
+    ring.style.transform = 'translateZ(' + (-radius) + 'px) rotateY(' + rotY + 'deg)';
+    var front = null, nearest = 38;
+    previewItems.forEach(function (item) {
+      var index = Array.prototype.indexOf.call(items, item);
+      var angle = Math.abs(((rotY + angles[index] + 180) % 360 + 360) % 360 - 180);
+      if (angle < nearest) { front = item; nearest = angle; }
+    });
+    var active = front ? front.dataset.livePreview : '';
+    if (stage.dataset.activePreview !== active) stage.dataset.activePreview = active;
+  };
 
   var tick = function (now) {
     if (!visible) { raf = 0; return; }
-    if (!drag.active && (window.isScrolling() || (last && now - last < 31))) {
+    if (!drag.active && window.isScrolling()) {
+      last = 0;
       raf = requestAnimationFrame(tick);
       return;
     }
     var dt = last ? Math.min((now - last) / 1000, 0.1) : 0;
     last = now;
     if (!drag.active) {
-      if (Math.abs(vel) > 0.01) { rotY += vel * dt; vel *= 0.94; }
+      if (Math.abs(vel) > 0.01) { rotY += vel * dt; vel *= Math.exp(-4 * dt); }
       else { rotY += degPerSec * dt; }
     }
     apply();
@@ -417,8 +430,8 @@ document.documentElement.classList.replace('no-js', 'js');
       stage.setPointerCapture(e.pointerId); stage.classList.add('is-dragging');
     }
     drag.x = e.clientX; drag.y = e.clientY;
-    var k = 0.1 * SENSITIVITY; // 0,5° на пиксель: плавнее, чем в оригинале (1,5°)
-    rotY += dx * k; vel = dx * k * 60;
+    var k = 0.1 * SENSITIVITY;
+    rotY += dx * k; vel = Math.max(-65, Math.min(65, dx * k * 45));
   });
   var end = function (e) {
     if (stage.hasPointerCapture && stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
