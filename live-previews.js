@@ -4,7 +4,7 @@
   const previews = new Map();
 
   function update(preview) {
-    const shouldPlay = preview.visible && grid.classList.contains('is-open') &&
+    const shouldPlay = preview.visible && (!preview.inGrid || grid.classList.contains('is-open')) &&
       !document.hidden && !motion.matches;
     if (!shouldPlay) {
       preview.video?.pause();
@@ -13,6 +13,7 @@
     }
     if (!preview.video) {
       const video = document.createElement('video');
+      if (!preview.inGrid) video.classList.add('works__face');
       video.muted = true;
       video.loop = true;
       video.playsInline = true;
@@ -33,9 +34,9 @@
     }
   }, { threshold: .12 });
 
-  for (const card of grid.querySelectorAll('[data-live-preview]')) {
+  for (const card of document.querySelectorAll('[data-live-preview]')) {
     const image = card.querySelector('img');
-    previews.set(image, { card, visible: false, video: null });
+    previews.set(image, { card, inGrid: grid.contains(card), visible: false, video: null });
     observer.observe(image);
   }
 

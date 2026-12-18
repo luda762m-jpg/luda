@@ -10,4 +10,9 @@
   opacity: 0;
   transition: opacity .25s ease;
 }
-.nowg__cell video.is-playing { opacity: 1; }
+.works__item video {
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+.nowg__cell video.is-playing,
+.works__item video.is-playing { opacity: 1; }
