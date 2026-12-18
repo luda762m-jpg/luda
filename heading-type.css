@@ -35,6 +35,7 @@
 .about__name,
 .works__title,
 .approach__title,
+.apx__answer-head,
 .story__title,
 .nowg__gtitle,
 .show__title,
@@ -47,6 +48,8 @@
   font-family: "Inter Headings", Inter, system-ui, sans-serif;
   font-weight: 400;
   letter-spacing: normal;
+  font-kerning: none;
+  -webkit-font-smoothing: antialiased;
 }
 
 .works__title,
@@ -85,10 +88,6 @@
   color: #BDB7B1;
 }
 
-.portfolio .identity h1 {
-  -webkit-font-smoothing: antialiased;
-}
-
 .portfolio .identity .cap {
   font-size: 1.5em;
 }
@@ -98,5 +97,33 @@
 
   .portfolio .identity h1 {
     font-size: min(var(--hero-heading-size), calc((100vw - 40px) / 12.5));
+  }
+}
+
+.works__title,
+.approach__title,
+.apx__answer-head,
+.story__title,
+.story__now .story__title,
+.nowg__gtitle,
+.show__title,
+.dg__title,
+.dg__item-title,
+#footer-title,
+.composition .headline {
+  line-height: 1.072;
+}
+
+@media (width > 1000px) and (aspect-ratio > 7/5) {
+  .works__title,
+  .approach__title,
+  .story__then .story__title,
+  .case__title,
+  .talk__title,
+  .show__title,
+  .sites__title,
+  #footer-title,
+  .composition .headline {
+    font-size: min(var(--hero-heading-size), calc(77 * var(--u, 100vw / 1920)));
   }
 }
