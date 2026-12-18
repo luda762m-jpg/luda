@@ -18,6 +18,7 @@
     align-content: safe center;
   }
 
+  #works { padding-block-start: clamp(90px, 11svh, 106px); }
   #sites { scroll-snap-align: start; scroll-snap-stop: always; }
 
   main > :is(#top, #story) { overflow: clip; }
