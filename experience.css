@@ -154,3 +154,8 @@
   }
 }
 
+
+.experience-portrait .experience-face-retouch {
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse 16% 12% at 57% 19.5%, black 57%, transparent 98%);
+}
