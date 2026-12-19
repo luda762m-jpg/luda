@@ -82,16 +82,36 @@
 
 
 
+
 @media (max-width: 760px) {
   main > section#experience.experience {
+    grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
     gap: clamp(24px, 4svh, 42px) clamp(6px, 2vw, 22px);
-    padding-block-end: clamp(18px, 2.8svh, 28px);
+    padding-block-end: 0;
   }
 
   .experience-metrics {
     align-self: stretch;
     align-content: space-between;
-    margin-block-start: 0;
+    gap: 20px;
+    margin-block: 0 clamp(28px, 4svh, 42px);
+  }
+
+  .experience-metric dt {
+    font-size: clamp(38px, 9.5vw, 64px);
+    line-height: 1;
+    margin-block-end: 10px;
+  }
+
+  .experience-metric .experience-metric-label {
+    font-size: clamp(15px, 2.85vw, 20px);
+    line-height: 1.25;
+  }
+
+  .experience-metric small {
+    font-size: clamp(14px, 2.45vw, 17px);
+    line-height: 1.3;
+    margin-block-start: 4px;
   }
 
   .experience-portrait {
@@ -101,11 +121,10 @@
   }
 
   .experience-portrait img {
-    inset: auto auto 0 69%;
+    inset: auto auto 0 74%;
     translate: -55% 0;
     width: auto;
-    height: min(100%, 173vw);
+    height: min(100%, 163vw);
     object-fit: initial;
   }
 }
-
