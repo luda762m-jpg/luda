@@ -138,3 +138,10 @@
 
 
 
+
+@media (max-width: 760px) {
+  .experience-metric:nth-child(2) { padding-block-start: 2px; }
+  .experience-metric:nth-child(2) .experience-metric-label {
+    font-size: calc(2 * clamp(11px, 2.95vw, 17px));
+  }
+}
