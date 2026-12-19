@@ -159,3 +159,32 @@
   pointer-events: none;
   mask-image: radial-gradient(ellipse 16% 12% at 57% 19.5%, black 57%, transparent 98%);
 }
+
+.experience-tools {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  color: var(--experience-ink);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.experience-tools svg {
+  position: absolute;
+  width: var(--tool-size);
+  height: auto;
+  left: var(--tool-x);
+  top: var(--tool-y);
+  translate: -50% -50%;
+  rotate: var(--tool-tilt);
+  opacity: .13;
+}
+
+@media (max-width: 760px) {
+  .experience-tools svg {
+    width: calc(var(--tool-size) * .63);
+    left: var(--tool-mobile-x);
+    top: var(--tool-mobile-y);
+    opacity: .10;
+  }
+}
