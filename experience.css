@@ -28,9 +28,11 @@
 .experience-metric dd { margin: 0; }
 .experience-metric-label { display: block; font-size: calc(clamp(.875rem, .68rem + .8vw, 1.25rem) - 2pt); font-weight: 400; line-height: 1.18; letter-spacing: 0; }
 .experience-metric small { display: block; margin-top: .125rem; font-size: calc(clamp(.75rem, .63rem + .52vw, 1rem) * .85); line-height: 1.4; }
-@media (min-width: 761px) {
-  .experience-metric:nth-child(1) { translate: 0 calc(-1 * min(24svh, 15vw, 234px)); }
-  .experience-metric:nth-child(2) { translate: 0 calc(-1 * min(15svh, 9.5vw, 145px)); }
+@media (min-width: 1001px) {
+  .experience-metrics { --experience-rise: min(24svh, 15vw, 234px); --experience-drop: min(9svh, 5vw, 90px); }
+  .experience-metric:nth-child(1) { translate: 0 calc(-1 * var(--experience-rise)); }
+  .experience-metric:nth-child(2) { translate: 0 calc((var(--experience-drop) - var(--experience-rise)) / 2); }
+  .experience-metric:nth-child(3) { translate: 0 var(--experience-drop); }
 }
 @media (min-width: 64rem) {
   #experience { --case-unit: min(calc(100vw / 1920), calc(100svh / 1080)); }
@@ -76,3 +78,4 @@
   .experience-metric:nth-child(2) { grid-row: 1; }
   .experience-metric:nth-child(3) .experience-metric-label { white-space: normal; }
 }
+
