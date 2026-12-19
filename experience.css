@@ -60,5 +60,5 @@
 
 @media (max-width: 760px) {
   .experience-portrait { top: 158px; }
-  #experience { gap: clamp(70px, 22vw, 170px); }
+  main > section#experience.experience { align-content: start; gap: clamp(70px, 22vw, 170px); }
 }
