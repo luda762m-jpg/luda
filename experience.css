@@ -91,10 +91,12 @@
   }
 
   .experience-metrics {
-    align-self: stretch;
+    --metrics-bottom: clamp(28px, 4svh, 42px);
+    align-self: end;
     align-content: space-between;
+    block-size: min(calc(100% - var(--metrics-bottom)), calc(163vw - var(--metrics-bottom)));
     gap: 20px;
-    margin-block: 0 clamp(28px, 4svh, 42px);
+    margin-block: 0 var(--metrics-bottom);
   }
 
   .experience-metric dt {
@@ -104,13 +106,16 @@
   }
 
   .experience-metric .experience-metric-label {
-    font-size: clamp(11px, 2.65vw, 15px);
+    font-size: clamp(11px, 2.95vw, 17px);
     white-space: nowrap;
     line-height: 1.25;
   }
 
   .experience-metric small {
-    display: none;
+    display: block;
+    font-size: clamp(10px, 2.45vw, 14px);
+    line-height: 1.3;
+    white-space: nowrap;
   }
 
   .experience-portrait {
@@ -123,9 +128,16 @@
     inset: auto auto 0 74%;
     translate: -55% 0;
     width: auto;
-    height: min(calc(100% - 48px), 154vw);
+    height: min(100%, 163vw);
     object-fit: initial;
   }
 }
 
 
+
+
+.experience-score-short { display: none; }
+@media (max-width: 350px) {
+  .experience-metric .experience-score-full { display: none; }
+  .experience-metric .experience-score-short { display: block; }
+}
