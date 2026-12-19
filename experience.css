@@ -91,6 +91,7 @@
   }
 
   .experience-metrics {
+    position: relative; z-index: 1;
     --metrics-bottom: clamp(28px, 4svh, 42px);
     align-self: end;
     align-content: space-between;
@@ -136,8 +137,4 @@
 
 
 
-.experience-score-short { display: none; }
-@media (max-width: 350px) {
-  .experience-metric .experience-score-full { display: none; }
-  .experience-metric .experience-score-short { display: block; }
-}
+
