@@ -81,3 +81,31 @@
 
 
 
+
+@media (max-width: 760px) {
+  main > section#experience.experience {
+    gap: clamp(24px, 4svh, 42px) clamp(6px, 2vw, 22px);
+    padding-block-end: clamp(18px, 2.8svh, 28px);
+  }
+
+  .experience-metrics {
+    align-self: stretch;
+    align-content: space-between;
+    margin-block-start: 0;
+  }
+
+  .experience-portrait {
+    align-self: stretch;
+    height: auto;
+    margin-block-start: 0;
+  }
+
+  .experience-portrait img {
+    inset: auto auto 0 69%;
+    translate: -55% 0;
+    width: auto;
+    height: min(100%, 173vw);
+    object-fit: initial;
+  }
+}
+
