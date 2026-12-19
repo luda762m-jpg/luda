@@ -1,0 +1,64 @@
+@font-face { font-family: "Experience Script"; src: url("case-assets/asset-1.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Experience Inter"; src: url("case-assets/asset-3.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+#experience {
+  --experience-ink: #6A5F51;
+  background: #e8dcc8; color: var(--experience-ink);
+  font-family: "Experience Inter", Inter, Arial, sans-serif;
+  isolation: isolate; position: relative; overflow: hidden;
+  display: grid; align-content: space-between;
+  min-height: 100svh; gap: clamp(95px, 13vw, 195px);
+  padding: clamp(28px, 6vw, 106px) clamp(22px, 6vw, 110px);
+}
+.experience-portrait { position: absolute; z-index: -2; inset: 0; margin: 0; }
+.experience-portrait img {
+  display: block; position: absolute; left: 82%; bottom: calc(-1 * clamp(58px, 8svh, 84px)); translate: -50% 0;
+  width: auto; height: 100%; max-width: none;
+}
+.experience-intro { max-width: max-content; }
+#experience-title { margin: 0; font-size: calc(64 * 100vw / 1920); white-space: nowrap; font-weight: 400; line-height: 1.072; letter-spacing: normal; }
+.experience-initial { font: 400 1.48em/.45 "Experience Script", "Good Vibes Pro", cursive; margin-right: .022em; }
+.experience-roles { display: flex; flex-wrap: wrap; gap: .3125rem; margin: clamp(13px, 1.5vw, 22px) 0 0; padding: 0; list-style: none; }
+.experience-roles li { padding: clamp(.25rem, .17rem + .24vw, .5rem) clamp(.55rem, .36rem + .63vw, 1.25rem); border-radius: 27.89px; background: #FBF4E6; font-size: clamp(.75rem, .65rem + .42vw, 1.125rem); line-height: normal; letter-spacing: -.02em; }
+.experience-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 2.4vw, 38px); margin: 0; align-items: start; max-width: 72%; margin-block-end: clamp(70px, 8svh, 115px); }
+.experience-metric { --step: clamp(14px, 1.8vw, 28px); margin-top: calc(var(--step) * var(--i, 0)); min-width: 0; }
+.experience-metric:nth-child(2) { --i: 1; }
+.experience-metric:nth-child(3) { --i: 2; }
+.experience-metric:nth-child(3) .experience-metric-label { white-space: nowrap; }
+.experience-metric dt { margin: 0 0 9px; color: var(--experience-ink); font-size: clamp(1.875rem, 1.1rem + 3.2vw, 3.625rem); font-weight: 400; line-height: 1.1; letter-spacing: normal; white-space: nowrap; }
+.experience-metric dd { margin: 0; }
+.experience-metric-label { display: block; font-size: calc(clamp(.875rem, .68rem + .8vw, 1.25rem) - 2pt); font-weight: 400; line-height: 1.18; letter-spacing: 0; }
+.experience-metric small { display: block; margin-top: .125rem; font-size: calc(clamp(.75rem, .63rem + .52vw, 1rem) * .85); line-height: 1.4; }
+@media (min-width: 761px) {
+  .experience-metric:nth-child(1) { translate: 0 calc(-1 * min(24svh, 15vw, 234px)); }
+  .experience-metric:nth-child(2) { translate: 0 calc(-1 * min(15svh, 9.5vw, 145px)); }
+}
+@media (min-width: 64rem) {
+  #experience { --case-unit: min(calc(100vw / 1920), calc(100svh / 1080)); }
+  .experience-metric dt { font-size: clamp(2.5rem, calc(88 * var(--case-unit)), 6rem); }
+  .experience-metric-label { font-size: calc(clamp(1.125rem, calc(32 * var(--case-unit)), 2.5rem) - 2pt); }
+  .experience-metric small { font-size: calc(clamp(.875rem, calc(22 * var(--case-unit)), 1.25rem) * .85); line-height: 1.2; }
+}
+@media (18rem < width < 36rem) {
+  .experience-metric-label { font-size: calc(clamp(.75rem, .58rem + .8vw, .95rem) - 2pt); }
+}
+@media (max-width: 1000px), (max-aspect-ratio: 7/5) {
+  #experience-title { font-size: min(clamp(34px, 9.4vw, 64px), calc((100vw - 40px) / 12.5)); }
+}
+@media (max-width: 760px) {
+  .experience-roles { gap: clamp(.25rem, .15rem + .45vw, .5rem); }
+  #experience { align-content: start; gap: clamp(80px, 26vw, 200px); padding: clamp(18px, 5vw, 36px); }
+  .experience-portrait { top: 100px; height: min(106vw, 670px); }
+  .experience-portrait img { left: 69%; bottom: 0; height: 100%; }
+  .experience-metrics { grid-template-columns: minmax(0, 1fr); gap: clamp(19px, 4vw, 32px); width: 47%; max-width: none; margin-block-end: 0; }
+  .experience-metric:nth-child(n) { --step: 0px; }
+  .experience-metric:nth-child(2) { grid-row: 1; }
+}
+
+@media (max-width: 1000px), (max-aspect-ratio: 7/5) {
+  #experience { padding-block-start: max(86px, 6vw); }
+}
+
+@media (max-width: 760px) {
+  .experience-portrait { top: 158px; }
+  #experience { gap: clamp(70px, 22vw, 170px); }
+}

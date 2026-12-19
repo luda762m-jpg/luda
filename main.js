@@ -915,7 +915,7 @@ document.documentElement.classList.replace('no-js', 'js');
   var DARK = { ink: '#E8DCC8', accent: '#C9A27A', bg: '18, 31, 34' };
   var sections = Array.from(document.querySelectorAll('main section[id], .site-footer'));
   var heading = {
-    top: '.say', works: '.works__title', talk: '.talk__title',
+    top: '.say', experience: '#experience-title', works: '.works__title', talk: '.talk__title',
     show: '.show__title', gallery: '.dg__title', sites: '.sites__title',
   };
   var active, frame = 0;
@@ -947,7 +947,7 @@ document.documentElement.classList.replace('no-js', 'js');
         light = active.classList.contains('is-grid');
         selector = light ? '.nowg__gtitle' : '.story__title';
       } else {
-        light = active.id === 'works';
+        light = active.id === 'works' || active.id === 'experience';
       }
       var title = selector && active.querySelector(selector);
       if (!ink && title) ink = getComputedStyle(title).color;
