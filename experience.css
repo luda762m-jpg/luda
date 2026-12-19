@@ -61,16 +61,16 @@
 
   .experience-portrait {
     position: relative; inset: auto; grid-area: 2 / 2;
-    align-self: stretch; min-width: 0; z-index: auto;
+    align-self: start; min-width: 0; z-index: auto; height: min(60svh, 620px); margin-block-start: clamp(24px, 6svh, 60px);
   }
 
   .experience-portrait img {
-    position: absolute; inset: 0 0 0 auto; translate: none;
-    width: 100%; height: 100%; object-fit: contain; object-position: center bottom;
+    position: absolute; inset: 0 -21% auto auto; translate: none;
+    width: 142%; height: 100%; object-fit: contain; object-position: center top;
   }
 
   .experience-metrics {
-    grid-area: 2 / 1; align-self: center;
+    grid-area: 2 / 1; align-self: start; margin-block-start: clamp(32px, 8svh, 80px);
     grid-template-columns: minmax(0, 1fr); gap: clamp(20px, 4svh, 43px);
     width: 100%; max-width: none; margin-block-end: 0;
   }
@@ -78,4 +78,6 @@
   .experience-metric:nth-child(2) { grid-row: 1; }
   .experience-metric:nth-child(3) .experience-metric-label { white-space: normal; }
 }
+
+
 
