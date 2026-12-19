@@ -103,11 +103,11 @@
   .experience-metric dt {
     font-size: clamp(48px, 13vw, 72px);
     line-height: 1;
-    margin-block-end: 10px;
+    margin-block-end: 2px;
   }
 
   .experience-metric .experience-metric-label {
-    font-size: clamp(11px, 2.95vw, 17px);
+    font-size: calc(2 * clamp(11px, 2.95vw, 17px));
     white-space: nowrap;
     line-height: 1.25;
   }
@@ -141,7 +141,16 @@
 
 @media (max-width: 760px) {
   .experience-metric:nth-child(2) { padding-block-start: 2px; }
-  .experience-metric:nth-child(2) .experience-metric-label {
-    font-size: calc(2 * clamp(11px, 2.95vw, 17px));
+}
+
+
+@media (max-width: 760px) {
+  .experience-metric:nth-child(3) .experience-metric-label {
+    --portrait-start: max(calc(49vw - 25px), calc(84vw - 180px));
+    display: inline-block;
+    background: linear-gradient(90deg, var(--experience-ink) 0 var(--portrait-start), #FBF4E6 var(--portrait-start));
+    background-clip: text;
+    color: transparent;
   }
 }
+
