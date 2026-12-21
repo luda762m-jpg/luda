@@ -377,6 +377,11 @@ body { min-height: 100svh; }
   object-fit: contain; border-radius: .65em; outline: 1px solid #e8d2ad;
   box-shadow: 0 0 .45em #eed2a966;
 }
+
+@media (min-width: 64rem) {
+  main.portfolio .project { align-self: stretch; }
+  main.portfolio .project .chat { align-content: space-between; }
+}
 </style>
 
 <link rel="stylesheet" href="work-preview.css?v=1">
@@ -384,23 +389,13 @@ body { min-height: 100svh; }
 </head>
 <body>
 <main class="portfolio">
-  <section class="project" aria-label="Отзывы и сайт Лиссы Миляевой">
+  <section class="project" aria-label="Отзывы о сайте Лиссы Миляевой">
     <ol class="chat" aria-label="Переписка">
       <li><img class="chat__avatar" alt="Лис" width="640" height="640" decoding="async" src="case-assets/asset-4.webp"><span class="chat__text">Людмила, хочу сказать огромное спасибо! Вы помогли воплотить мои идеи в&nbsp;стильный и&nbsp;современный сайт. Учли все пожелания, предложили интересные решения и&nbsp;продумали каждую&nbsp;деталь.</span></li>
       <li class="reply"><img class="chat__avatar" alt="Людмила" width="960" height="960" decoding="async" src="case-assets/asset-5.webp"><span class="chat__text">Спасибо вам за&nbsp;добрые слова! Мне очень&nbsp;приятно.</span></li>
       <li><img class="chat__avatar" alt="Лис" width="640" height="640" decoding="async" src="case-assets/asset-4.webp"><span class="chat__text">Работать с&nbsp;вами было легко и&nbsp;комфортно, а&nbsp;результат полностью оправдал ожидания. Осталась очень довольна&nbsp;сотрудничеством!</span></li>
       <li class="reply"><img class="chat__avatar" alt="Людмила" width="960" height="960" decoding="async" src="case-assets/asset-5.webp"><span class="chat__text">Я тоже получила удовольствие от&nbsp;работы. Рада, что&nbsp;всё получилось именно так, как&nbsp;вы&nbsp;хотели.</span></li>
     </ol>
-    <section class="gallery" aria-label="Слайды сайта">
-      <div class="stage">
-        <div class="flip">
-          <div class="face is-current"><img alt="Главный экран Лиссы Миляевой" width="1892" height="975" draggable="false" src="case-assets/asset-6.webp"><span></span></div>
-          <div class="face" aria-hidden="true"><img alt="" width="1892" height="975" draggable="false"><span></span></div>
-        </div>
-        <button class="hit previous" aria-label="Предыдущий слайд"></button>
-        <button class="hit next" aria-label="Следующий слайд"></button>
-      </div>
-    </section>
   </section>
   <figure class="case-composition" role="img" aria-label="Людмила с ноутбуком в окружении пяти экранов сайта Лиссы Миляевой">
     <div class="case-orbit" aria-hidden="true">
@@ -477,97 +472,9 @@ body { min-height: 100svh; }
   document.addEventListener('visibilitychange', syncMotion);
 })();
 </script>
-<script>const slides = [["case-assets/asset-6.webp","Главный экран Лиссы Миляевой"],["case-assets/asset-8.webp","Выбирайте по душе"],["case-assets/asset-9.webp","Без поз и напряжения"],["case-assets/asset-10.webp","Бриф на фотосъёмку"]];
-const stage = document.querySelector(".stage");
-const flip = stage.querySelector(".flip");
-const faces = [...flip.children];
+<script>
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-let index = 0;
-let activeFace = 0;
-let turns = 0;
-let busy = false;
-let queuedSlide;
-let manualOverride = false;
-const slideCues = [];
-let visible = false;
-let autoplayTimer;
-const slideHold = 5500;
-const slideTurn = 1320;
-
-function scheduleSlide() {
-  clearTimeout(autoplayTimer);
-  if (busy || !visible || document.hidden || stage.querySelector(":focus-visible")) return;
-  autoplayTimer = setTimeout(() => selectSlide((index + 1) % slides.length), slideHold);
-}
-
-async function selectSlide(next, direction = 1) {
-  if (busy) { queuedSlide = { next, direction }; return; }
-  if (next === index) { scheduleSlide(); return; }
-  busy = true;
-  clearTimeout(autoplayTimer);
-  const incoming = faces[1 - activeFace];
-  const img = incoming.querySelector("img");
-  const fallback = incoming.querySelector("span");
-  const [source, title] = slides[next];
-  img.alt = title;
-  img.src = source;
-  let loadTimer;
-  try {
-    await Promise.race([
-      img.decode(),
-      new Promise((_, reject) => {
-        loadTimer = setTimeout(() => reject(new Error("Время загрузки слайда истекло")), 3000);
-      }),
-    ]);
-    img.hidden = false;
-    fallback.hidden = true;
-  } catch {
-    img.hidden = true;
-    fallback.hidden = false;
-    fallback.textContent = title + " — файл недоступен";
-  } finally {
-    clearTimeout(loadTimer);
-  }
-  faces[activeFace].classList.remove("is-current");
-  faces[activeFace].setAttribute("aria-hidden", "true");
-  incoming.classList.add("is-current");
-  incoming.removeAttribute("aria-hidden");
-  index = next;
-  activeFace = 1 - activeFace;
-  turns += direction;
-  flip.style.transform = 'rotateY(' + turns * 180 + 'deg)';
-  setTimeout(() => {
-    busy = false;
-    const pending = queuedSlide;
-    queuedSlide = undefined;
-    if (pending === undefined) scheduleSlide();
-    else selectSlide(pending.next, pending.direction);
-  }, reducedMotion.matches ? 0 : slideTurn);
-}
-
-function change(direction) {
-  manualOverride = true;
-  slideCues.forEach(clearTimeout);
-  selectSlide(((queuedSlide?.next ?? index) + direction + slides.length) % slides.length, direction);
-}
-
-document.querySelectorAll(".previous, .next").forEach(button => {
-  button.addEventListener("click", () => change(button.classList.contains("previous") ? -1 : 1));
-});
-stage.addEventListener("keydown", event => {
-  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-  event.preventDefault();
-  change(event.key === "ArrowLeft" ? -1 : 1);
-});
-stage.addEventListener("focusin", scheduleSlide);
-stage.addEventListener("focusout", () => setTimeout(scheduleSlide, 0));
-document.addEventListener("visibilitychange", scheduleSlide);
-new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; scheduleSlide(); }).observe(stage);
-
-const finishIntro = scheduleSlide;
-if (reducedMotion.matches) {
-  finishIntro();
-} else {
+if (!reducedMotion.matches) {
   const cue = [];
   const labels = [];
   const ease = "cubic-bezier(.22,.6,.32,1)";
@@ -576,15 +483,6 @@ if (reducedMotion.matches) {
     animation.pause();
     cue.push(animation);
   }
-  function reveal(element, delay, duration, distance = 8) {
-    add(element, [
-      { opacity: 0, transform: "translateY(" + distance + "px)" },
-      { opacity: 1, transform: "translateY(0)" },
-    ], delay, duration);
-  }
-  reveal(document.querySelector(".portfolio__portrait"), 150, 1500);
-
-  // Пружина Originkit с мягким приземлением. Смена слайда начинается вместе с репликой.
   const revealAt = [1450, 3400, 5550, 7700];
   const replyFrames = [
     { opacity: 0, transform: "translateY(10px) scale(.85)", easing: "cubic-bezier(.16,.67,.28,1)" },
@@ -613,32 +511,19 @@ if (reducedMotion.matches) {
       { opacity: .35, transform: "translateY(0)" },
     ], revealAt[i] - 1250 + j * 180, 800, "ease-in-out", 2));
   });
-  reveal(document.querySelector(".gallery"), 600, 1500);
 
   const observer = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     observer.disconnect();
     const start = document.timeline.currentTime;
     cue.forEach(animation => { animation.play(); animation.startTime = start; });
-    if (!manualOverride) {
-      slides.slice(1).forEach(([source], j) => {
-        const image = new Image();
-        image.src = source;
-        const slide = j + 1;
-        slideCues.push(setTimeout(() => { if (visible && !document.hidden) selectSlide(slide); }, revealAt[slide]));
-      });
-    }
-    Promise.allSettled(cue.map(animation => animation.finished)).then(finishIntro);
   }, { threshold: .2 });
   observer.observe(document.querySelector(".project"));
   reducedMotion.addEventListener("change", () => {
-    if (!reducedMotion.matches) { scheduleSlide(); return; }
+    if (!reducedMotion.matches) return;
     observer.disconnect();
-    slideCues.forEach(clearTimeout);
-    queuedSlide = undefined;
     cue.forEach(animation => animation.cancel());
     labels.forEach(label => label.remove());
-    finishIntro();
   });
 }
 </script>
