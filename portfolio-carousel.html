@@ -348,6 +348,29 @@ body { min-height: 100svh; }
   .portfolio__portrait { width: min(100%, 16rem); justify-self: center; }
   .portfolio__portrait-image { position: static; width: 100%; height: auto; max-height: 40svh; object-fit: contain; }
 }
+
+
+.case-composition {
+  grid-area: portrait;
+  display: grid;
+  width: 100%;
+  max-width: 38rem;
+  margin: 0 auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(.5rem, 1vw, 1.25rem);
+  align-items: end;
+}
+.case-composition__pages { display: grid; gap: inherit; }
+.case-composition :where(img) { display: block; width: 100%; height: auto; }
+.case-composition__hero { grid-column: 1 / -1; width: 86%; justify-self: center; }
+.case-composition__portrait { align-self: stretch; min-height: 0; object-fit: contain; object-position: center bottom; }
+@media (min-width: 64rem) {
+  main.portfolio { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr; }
+  .case-composition { grid-area: summary; max-width: none; align-self: center; }
+  .case-composition__hero { width: min(86%, calc(36svh * 1.94)); }
+  .case-composition__pages { width: min(100%, calc(20svh * 1.94)); justify-self: end; }
+  .case-composition__portrait { max-height: 52svh; }
+}
 </style>
 
 <link rel="stylesheet" href="work-preview.css?v=1">
@@ -373,9 +396,15 @@ body { min-height: 100svh; }
       </div>
     </section>
   </section>
-  <div class="portfolio__summary">
-    <figure class="portfolio__portrait"><img class="portfolio__portrait-image" alt="Людмила Иващенко в кепке" width="626" height="881" decoding="async" src="case-assets/asset-7.webp"></figure>
-  </div>
+  <figure class="case-composition" aria-label="Людмила Иващенко и четыре экрана сайта Лиссы Миляевой">
+    <img class="case-composition__hero" src="case-assets/asset-6.webp" width="1892" height="975" alt="Главная страница сайта Лиссы Миляевой">
+    <div class="case-composition__pages">
+      <img src="case-assets/asset-8.webp" alt="Страница «Выбирайте по душе»">
+      <img src="case-assets/asset-9.webp" alt="Страница «Без поз и напряжения»">
+      <img src="case-assets/asset-10.webp" alt="Страница «Бриф на фотосъёмку»">
+    </div>
+    <img class="case-composition__portrait" src="case-assets/lissa-cutout.webp" width="941" height="1672" alt="Людмила с ноутбуком">
+  </figure>
 </main>
 <script>const slides = [["case-assets/asset-6.webp","Главный экран Лиссы Миляевой"],["case-assets/asset-8.webp","Выбирайте по душе"],["case-assets/asset-9.webp","Без поз и напряжения"],["case-assets/asset-10.webp","Бриф на фотосъёмку"]];
 const stage = document.querySelector(".stage");
