@@ -362,6 +362,27 @@ body { min-height: 100svh; }
   main.portfolio { position: relative; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr; }
   .case-composition { position: absolute; inset: auto var(--case-edge, 3vw) 0 50%; width: min(calc(50% - var(--case-edge, 3vw)), calc(91 * var(--case-viewport, 100svh) / 100 * 1121 / 1403)); }
 }
+
+.case-composition { position: relative; isolation: isolate; }
+@media (min-width: 64rem) { .case-composition { position: absolute; } }
+.case-orbit { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+.case-composition.is-moving .case-orbit { visibility: visible; }
+.case-composition.is-moving .case-composition__poster { opacity: 0; }
+.case-composition .case-orbit__portrait {
+  position: absolute; z-index: 3; bottom: 0; left: 26.5%; width: 47%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .case-composition.is-moving .case-orbit { visibility: hidden; }
+  .case-composition.is-moving .case-composition__poster { opacity: 1; }
+}
+.case-orbit__tracks { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.case-orbit__ribbon { fill: none; stroke: #f3e1c4; stroke-width: .34; stroke-opacity: .65; }
+.case-orbit__ribbon--soft { stroke-width: 1.05; stroke-opacity: .12; }
+.case-composition .case-orbit__screen {
+  position: absolute; z-index: 2; top: 0; left: 0; width: 43%; aspect-ratio: 1.94;
+  object-fit: contain; border-radius: .65em; outline: 1px solid #e8d2ad;
+  box-shadow: 0 0 .45em #eed2a966;
+}
 </style>
 
 <link rel="stylesheet" href="work-preview.css?v=1">
@@ -388,9 +409,78 @@ body { min-height: 100svh; }
     </section>
   </section>
   <figure class="case-composition">
-    <img src="case-assets/lissa-final.webp" width="1121" height="1403" alt="Людмила с ноутбуком в окружении пяти экранов сайта Лиссы Миляевой">
+    <img class="case-composition__poster" src="case-assets/lissa-final.webp" width="1121" height="1403" alt="Людмила с ноутбуком в окружении пяти экранов сайта Лиссы Миляевой">
+    <div class="case-orbit" aria-hidden="true">
+      <svg class="case-orbit__tracks" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+        <path id="case-orbit-path" class="case-orbit__ribbon" d="M50 12 C77 12 86 31 77 51 C69 71 50 80 32 70 C11 59 10 39 22 24 C30 15 39 12 50 12 Z"/>
+        <use href="#case-orbit-path" class="case-orbit__ribbon case-orbit__ribbon--soft"/>
+      </svg>
+      <img class="case-orbit__screen" src="case-assets/asset-6.webp" alt="">
+      <img class="case-orbit__screen" src="case-assets/asset-8.webp" alt="">
+      <img class="case-orbit__screen" src="case-assets/lissa-gallery.webp" alt="">
+      <img class="case-orbit__screen" src="case-assets/asset-10.webp" alt="">
+      <img class="case-orbit__screen" src="case-assets/asset-9.webp" alt="">
+      <img class="case-orbit__portrait" src="case-assets/lissa-cutout.webp" width="941" height="1672" alt="">
+    </div>
   </figure>
 </main>
+<script>
+(() => {
+  const figure = document.querySelector('.case-composition');
+  const orbit = figure.querySelector('.case-orbit');
+  const track = orbit.querySelector('#case-orbit-path');
+  const screens = [...orbit.querySelectorAll('.case-orbit__screen')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const duration = 34000;
+  const length = track.getTotalLength();
+  let animations = [];
+  let visible = false;
+  let loaded = false;
+
+  function syncMotion() {
+    const active = loaded && visible && !document.hidden && !reduced.matches;
+    figure.classList.toggle('is-moving', active);
+    for (const animation of animations) {
+      if (active) animation.play();
+      else animation.pause();
+    }
+  }
+
+  function buildMotion() {
+    const { width, height } = orbit.getBoundingClientRect();
+    if (!width || !height) return;
+    const time = animations[0]?.currentTime ?? 0;
+    for (const animation of animations) animation.cancel();
+    animations = screens.map((screen, index) => {
+      const frames = Array.from({ length: 121 }, (_, step) => {
+        const phase = ((index / screens.length + step / 120) % 1);
+        const point = track.getPointAtLength(phase * length);
+        const scale = 0.83 + 0.17 * (1 - Math.abs(point.x - 50) / 50);
+        return {
+          transform: 'translate(' + (point.x * width / 100) + 'px,' + (point.y * height / 100) + 'px) translate(-50%,-50%) scale(' + scale + ')'
+        };
+      });
+      const animation = screen.animate(frames, { duration, iterations: Infinity });
+      animation.pause();
+      animation.currentTime = time;
+      return animation;
+    });
+    syncMotion();
+  }
+
+  Promise.all([...orbit.querySelectorAll('img')].map(img => img.decode())).then(() => {
+    loaded = true;
+    buildMotion();
+    new ResizeObserver(buildMotion).observe(orbit);
+  }).catch(() => { /* Keep the static composition if an asset fails to load. */ });
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    syncMotion();
+  }).observe(figure);
+  reduced.addEventListener('change', syncMotion);
+  document.addEventListener('visibilitychange', syncMotion);
+})();
+</script>
 <script>const slides = [["case-assets/asset-6.webp","Главный экран Лиссы Миляевой"],["case-assets/asset-8.webp","Выбирайте по душе"],["case-assets/asset-9.webp","Без поз и напряжения"],["case-assets/asset-10.webp","Бриф на фотосъёмку"]];
 const stage = document.querySelector(".stage");
 const flip = stage.querySelector(".flip");
