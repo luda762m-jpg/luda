@@ -338,6 +338,16 @@ body { min-height: 100svh; }
   .identity .cap { margin-right: calc(10 * var(--case-unit, 100vw / 1920)); }
   .identity .about__name-line--2 .cap { margin-right: calc(7 * var(--case-unit, 100vw / 1920)); }
 }
+
+@media (min-width: 64rem) {
+  .portfolio { grid-template-areas: "project summary"; grid-template-rows: 1fr; }
+  .portfolio__summary .portfolio__portrait { grid-column: 2; }
+}
+@media (max-width: 63.99rem) {
+  .portfolio { grid-template-columns: minmax(0, 1fr); grid-template-areas: "portrait" "project"; }
+  .portfolio__portrait { width: min(100%, 16rem); justify-self: center; }
+  .portfolio__portrait-image { position: static; width: 100%; height: auto; max-height: 40svh; object-fit: contain; }
+}
 </style>
 
 <link rel="stylesheet" href="work-preview.css?v=1">
@@ -345,13 +355,6 @@ body { min-height: 100svh; }
 </head>
 <body>
 <main class="portfolio">
-  <header class="identity">
-    <h1 aria-label="Людмила Иващенко">
-      <span class="about__name-line"><span class="cap">Л</span>юдмила</span>
-      <span class="about__name-line about__name-line--2"><span class="cap">И</span>ващенко</span>
-    </h1>
-    <ul class="tags"><li class="tag--web" data-node-id="1113:115">Веб-дизайн</li><li class="tag--marketing" data-node-id="1113:117">Маркетинг</li><li class="tag--infographic" data-node-id="1113:119">Инфографика</li></ul>
-  </header>
   <section class="project" aria-label="Отзывы и сайт Лиссы Миляевой">
     <ol class="chat" aria-label="Переписка">
       <li><img class="chat__avatar" alt="Лис" width="640" height="640" decoding="async" src="case-assets/asset-4.webp"><span class="chat__text">Людмила, хочу сказать огромное спасибо! Вы помогли воплотить мои идеи в&nbsp;стильный и&nbsp;современный сайт. Учли все пожелания, предложили интересные решения и&nbsp;продумали каждую&nbsp;деталь.</span></li>
@@ -371,11 +374,6 @@ body { min-height: 100svh; }
     </section>
   </section>
   <div class="portfolio__summary">
-    <dl class="stats">
-    <div><dt>30+</dt><dd><span class="stats__label">дизайнерских проектов</span><small>в&nbsp;разных нишах и&nbsp;форматах</small></dd></div>
-    <div><dt>+20%</dt><dd><span class="stats__label">конверсия в&nbsp;покупку</span><small>реальный результат&nbsp;кейса</small></dd></div>
-    <div><dt>49+</dt><dd><span class="stats__label">баллов за&nbsp;привлекательность</span><small>в&nbsp;конкурентном&nbsp;анализе</small></dd></div>
-  </dl>
     <figure class="portfolio__portrait"><img class="portfolio__portrait-image" alt="Людмила Иващенко в кепке" width="626" height="881" decoding="async" src="case-assets/asset-7.webp"></figure>
   </div>
 </main>
@@ -484,10 +482,7 @@ if (reducedMotion.matches) {
       { opacity: 1, transform: "translateY(0)" },
     ], delay, duration);
   }
-  reveal(document.querySelector(".identity h1"), 0, 1300);
-  reveal(document.querySelector(".tags"), 250, 1250);
   reveal(document.querySelector(".portfolio__portrait"), 150, 1500);
-  document.querySelectorAll(".stats > div").forEach((stat, i) => reveal(stat, 350 + i * 240, 1250));
 
   // Пружина Originkit с мягким приземлением. Смена слайда начинается вместе с репликой.
   const revealAt = [1450, 3400, 5550, 7700];
@@ -535,7 +530,7 @@ if (reducedMotion.matches) {
     }
     Promise.allSettled(cue.map(animation => animation.finished)).then(finishIntro);
   }, { threshold: .2 });
-  observer.observe(document.querySelector(".identity"));
+  observer.observe(document.querySelector(".project"));
   reducedMotion.addEventListener("change", () => {
     if (!reducedMotion.matches) { scheduleSlide(); return; }
     observer.disconnect();
