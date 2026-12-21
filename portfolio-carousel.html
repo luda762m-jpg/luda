@@ -350,26 +350,24 @@ body { min-height: 100svh; }
 }
 
 
+
 .case-composition {
   grid-area: portrait;
-  display: grid;
-  width: 100%;
-  max-width: 38rem;
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 38rem);
+  aspect-ratio: 1.06;
   margin: 0 auto;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(.5rem, 1vw, 1.25rem);
-  align-items: end;
 }
-.case-composition__pages { display: grid; gap: inherit; }
-.case-composition :where(img) { display: block; width: 100%; height: auto; }
-.case-composition__hero { grid-column: 1 / -1; width: 86%; justify-self: center; }
-.case-composition__portrait { align-self: stretch; min-height: 0; object-fit: contain; object-position: center bottom; }
+.case-composition img { position: absolute; display: block; height: auto; }
+.case-composition__hero { width: 63%; top: 0; left: 18.5%; transform: rotate(-2deg); }
+.case-composition__pages img:nth-child(1) { width: 42%; top: 35%; left: 1%; transform: rotate(7deg); }
+.case-composition__pages img:nth-child(2) { width: 42%; top: 33%; right: 1%; transform: rotate(-7deg); }
+.case-composition__pages img:nth-child(3) { width: 34%; top: 66%; right: 2%; transform: rotate(5deg); }
+.case-composition__portrait { width: 39%; left: 30.5%; bottom: 0; }
 @media (min-width: 64rem) {
   main.portfolio { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr; }
-  .case-composition { grid-area: summary; max-width: none; align-self: center; }
-  .case-composition__hero { width: min(86%, calc(36svh * 1.94)); }
-  .case-composition__pages { width: min(100%, calc(20svh * 1.94)); justify-self: end; }
-  .case-composition__portrait { max-height: 52svh; }
+  .case-composition { grid-area: summary; width: min(100%, 88svh); align-self: center; }
 }
 </style>
 
