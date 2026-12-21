@@ -391,6 +391,28 @@ body { min-height: 100svh; }
   .case-composition .case-orbit__screen { max-width: calc(.36 * var(--case-viewport, 100svh)); }
 }
 .chat--still > li { opacity: 1 !important; transform: none !important; }
+
+.case-site-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  width: fit-content;
+  min-height: 3rem;
+  margin: clamp(1.25rem, 3svh, 2rem) auto 0;
+  padding: .6rem 1.4rem;
+  border: 1px solid currentColor;
+  border-radius: 100vw;
+  color: #e8dcc8;
+  font: inherit;
+  text-decoration: none;
+  transition: background-color .2s, color .2s;
+}
+.case-site-link:hover { background-color: #e8dcc8; color: #121f22; }
+.case-site-link:focus-visible { outline: 2px solid #e8dcc8; outline-offset: 4px; }
+@media (min-width: 64rem) {
+  main.portfolio .project .chat { flex: 1 1 auto; }
+}
 </style>
 
 <link rel="stylesheet" href="work-preview.css?v=1">
@@ -405,6 +427,7 @@ body { min-height: 100svh; }
       <li><img class="chat__avatar" alt="Лис" width="640" height="640" decoding="async" src="case-assets/asset-4.webp"><span class="chat__text">Работать с&nbsp;вами было легко и&nbsp;комфортно, а&nbsp;результат полностью оправдал ожидания. Осталась очень довольна&nbsp;сотрудничеством!</span></li>
       <li class="reply"><img class="chat__avatar" alt="Людмила" width="960" height="960" decoding="async" src="case-assets/asset-5.webp"><span class="chat__text">Я тоже получила удовольствие от&nbsp;работы. Рада, что&nbsp;всё получилось именно так, как&nbsp;вы&nbsp;хотели.</span></li>
     </ol>
+    <a class="case-site-link" href="https://enikonov565-cloud.github.io/lisa/" target="_blank" rel="noopener">Посмотреть сайт <span aria-hidden="true">↗</span></a>
   </section>
   <figure class="case-composition" role="img" aria-label="Людмила с ноутбуком в окружении пяти экранов сайта Лиссы Миляевой">
     <div class="case-orbit" aria-hidden="true">
