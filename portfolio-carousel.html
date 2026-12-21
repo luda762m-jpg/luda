@@ -365,7 +365,7 @@ body { min-height: 100svh; }
 
 .case-composition { position: relative; isolation: isolate; aspect-ratio: 1121 / 1403; }
 @media (min-width: 64rem) { .case-composition { position: absolute; } }
-.case-orbit { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+.case-orbit { position: absolute; inset: 0; visibility: hidden; }
 .case-composition.is-ready .case-orbit { visibility: visible; }
 .case-composition .case-orbit__portrait {
   position: absolute; z-index: 3; bottom: 0; left: 26.5%; width: 47%;
@@ -420,6 +420,7 @@ body { min-height: 100svh; }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const duration = 34000;
   const length = track.getTotalLength();
+  const bounds = track.getBBox();
   let animations = [];
   let visible = false;
   let loaded = false;
@@ -443,9 +444,11 @@ body { min-height: 100svh; }
       const frames = Array.from({ length: 121 }, (_, step) => {
         const phase = ((index / screens.length + step / 120) % 1);
         const point = track.getPointAtLength(phase * length);
+        // Keep the entire screen inside the orbit column, including at the turns.
+        const x = 0.23 + 0.54 * (point.x - bounds.x) / bounds.width;
         const scale = 0.83 + 0.17 * (1 - Math.abs(point.x - 50) / 50);
         return {
-          transform: 'translate(' + (point.x * width / 100) + 'px,' + (point.y * height / 100) + 'px) translate(-50%,-50%) scale(' + scale + ')'
+          transform: 'translate(' + (x * width) + 'px,' + (point.y * height / 100) + 'px) translate(-50%,-50%) scale(' + scale + ')'
         };
       });
       const animation = screen.animate(frames, { duration, iterations: Infinity });
