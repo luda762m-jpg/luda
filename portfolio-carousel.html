@@ -359,8 +359,8 @@ body { min-height: 100svh; }
 }
 .case-composition img { display: block; width: 100%; height: auto; }
 @media (min-width: 64rem) {
-  main.portfolio { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr; }
-  .case-composition { grid-area: summary; width: min(100%, calc(76svh * 1121 / 1403)); align-self: center; }
+  main.portfolio { position: relative; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr; }
+  .case-composition { position: absolute; inset: auto var(--case-edge, 3vw) 0 50%; width: min(calc(50% - var(--case-edge, 3vw)), calc(91 * var(--case-viewport, 100svh) / 100 * 1121 / 1403)); }
 }
 </style>
 
