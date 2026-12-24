@@ -400,15 +400,20 @@ body { min-height: 100svh; }
   width: fit-content;
   min-height: 3rem;
   margin: clamp(1.25rem, 3svh, 2rem) auto 0;
-  padding: .6rem 1.4rem;
-  border: 1px solid currentColor;
-  border-radius: 100vw;
-  color: #e8dcc8;
+  padding: .9rem clamp(1.75rem, 3.75vw, 4.5rem);
+  border-radius: clamp(10px, .625vw, 12px);
+  background: #A9502C;
+  color: #F6EFE5;
   font: inherit;
+  font-weight: 500;
+  font-size: clamp(17px, 1.35vw, 26px);
+  letter-spacing: -.01em;
+  line-height: 1;
+  box-shadow: 0 14px 30px -14px rgba(86, 34, 14, .55);
   text-decoration: none;
-  transition: background-color .2s, color .2s;
+  transition: background-color .45s, transform .6s;
 }
-.case-site-link:hover { background-color: #e8dcc8; color: #121f22; }
+.case-site-link:hover { background-color: #1A2C30; transform: translateY(-2px); }
 .case-site-link:focus-visible { outline: 2px solid #e8dcc8; outline-offset: 4px; }
 @media (min-width: 64rem) {
   main.portfolio .project .chat { flex: 1 1 auto; }
@@ -427,7 +432,7 @@ body { min-height: 100svh; }
       <li><img class="chat__avatar" alt="Лис" width="640" height="640" decoding="async" src="case-assets/asset-4.webp"><span class="chat__text">Работать с&nbsp;вами было легко и&nbsp;комфортно, а&nbsp;результат полностью оправдал ожидания. Осталась очень довольна&nbsp;сотрудничеством!</span></li>
       <li class="reply"><img class="chat__avatar" alt="Людмила" width="960" height="960" decoding="async" src="case-assets/asset-5.webp"><span class="chat__text">Я тоже получила удовольствие от&nbsp;работы. Рада, что&nbsp;всё получилось именно так, как&nbsp;вы&nbsp;хотели.</span></li>
     </ol>
-    <a class="case-site-link" href="https://enikonov565-cloud.github.io/lisa/" target="_blank" rel="noopener">Посмотреть сайт <span aria-hidden="true">↗</span></a>
+    <a class="case-site-link" href="https://enikonov565-cloud.github.io/lisa/" target="_blank" rel="noopener">Посмотреть сайт</a>
   </section>
   <figure class="case-composition" role="img" aria-label="Людмила с ноутбуком в окружении пяти экранов сайта Лиссы Миляевой">
     <div class="case-orbit" aria-hidden="true">
