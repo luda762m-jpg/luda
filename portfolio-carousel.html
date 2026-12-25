@@ -445,7 +445,30 @@ main.portfolio .project .chat {
 }
 main.portfolio .case-site-link { margin: 0 auto; }
 @media (min-width: 64rem) {
+  main.portfolio .project {
+    align-self: stretch;
+    gap: clamp(1.25rem, 3svh, 2rem);
+  }
   .project__title { font-size: clamp(1.875rem, 3.05vw, 4rem); }
+  main.portfolio .project .chat {
+    flex: 1 0 auto;
+    align-content: space-between;
+    gap: clamp(2.5rem, 6svh, 4rem);
+    padding-block: 2.5rem;
+  }
+  main.portfolio .chat__avatar {
+    position: absolute;
+    bottom: calc(100% + .25rem);
+    left: 0;
+    margin: 0;
+  }
+  main.portfolio .chat .reply .chat__avatar {
+    top: calc(100% + .25rem);
+    bottom: auto;
+    right: 0;
+    left: auto;
+    margin: 0;
+  }
 }
 
 
