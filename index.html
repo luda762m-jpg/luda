@@ -34,10 +34,13 @@
 <link rel="stylesheet" href="live-previews.css?v=4">
 <script defer src="live-previews.js?v=9"></script>
 <style>
-  #show-title .cap { width: auto; margin-inline-end: .025em; }
-  #works-title .cap { width: auto; margin-inline-end: .025em; }
-  .says .say .cap { margin-inline-end: -.16em; }
-  #approach-title .cap { margin-inline-end: .055em; }
+  #show-title .cap { margin-inline-end: -.16em; }
+  #works-title .cap { margin-inline-end: -.13em; }
+  .says .say .cap { margin-inline-end: .04em; }
+  @media (max-width: 1000px), (max-aspect-ratio: 7/5) {
+    #show-title .cap { margin-inline-end: -.07em; }
+    #works-title .cap { margin-inline-end: .05em; }
+  }
 </style>
 </head>
 <body>
@@ -631,54 +634,6 @@
 <script type="module" src="show.js?v=52"></script>
 <script type="module" src="gallery.js?v=27"></script>
 <script type="module" src="story3d.js?v=65"></script>
-<script>
-(() => {
-  function fitInitials(page) {
-    const view = page.defaultView;
-    const context = page.createElement('canvas').getContext('2d');
-    if (!view || !context) return;
-    const measure = (character, style) => {
-      context.font = style.fontStyle + ' ' + style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
-      return context.measureText(character);
-    };
-    for (const initial of page.querySelectorAll('.cap, .experience-initial, .pitch__cap, .headline__initial')) {
-      const next = initial.nextSibling;
-      const following = next?.textContent?.match(/^\p{L}/u)?.[0];
-      if (!following || !initial.getClientRects().length) continue;
-      const style = view.getComputedStyle(initial);
-      const nextStyle = view.getComputedStyle(next.nodeType === 1 ? next.firstElementChild || next : initial.parentElement);
-      const first = measure(initial.textContent.trim(), style);
-      const second = measure(following, nextStyle);
-      const gap = Math.max(2, parseFloat(nextStyle.fontSize) * .075);
-      initial.style.width = 'auto';
-      initial.style.marginInlineEnd = (gap + first.actualBoundingBoxRight + second.actualBoundingBoxLeft - first.width) + 'px';
-    }
-  }
-
-  function watch(page) {
-    const view = page.defaultView;
-    if (!view) return;
-    let pending = 0;
-    const update = () => {
-      view.cancelAnimationFrame(pending);
-      pending = view.requestAnimationFrame(() => fitInitials(page));
-    };
-    update();
-    page.fonts.ready.then(update);
-    page.fonts.addEventListener('loadingdone', update);
-    view.addEventListener('resize', update);
-  }
-
-  watch(document);
-  const frame = document.querySelector('#next-site iframe');
-  if (frame) {
-    frame.addEventListener('load', () => {
-      if (frame.contentDocument) watch(frame.contentDocument);
-    });
-    if (frame.contentDocument?.querySelector('.headline__initial')) watch(frame.contentDocument);
-  }
-})();
-</script>
 </body>
 </html>
 
