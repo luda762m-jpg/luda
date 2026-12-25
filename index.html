@@ -52,6 +52,36 @@
   text-transform: none;
 }
 </style>
+<style id="experience-contact-style">
+#experience .experience-contact {
+  position: absolute;
+  inset-inline-start: clamp(22px, 6vw, 110px);
+  inset-block-end: clamp(32px, 6svh, 64px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65em;
+  min-height: 48px;
+  padding: .8em 1.55em;
+  border: 1px solid var(--experience-ink);
+  border-radius: 11px;
+  background: #e8dcc8;
+  color: var(--experience-ink);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: clamp(16px, 1.25vw, 24px);
+  font-weight: 500;
+  letter-spacing: -.01em;
+  line-height: 1.1;
+  text-decoration: none;
+  transition: background-color .25s, color .25s;
+}
+#experience .experience-contact svg { width: .95em; height: .95em; flex: none; }
+#experience .experience-contact:is(:hover, :focus-visible) { color: #fbf4e6; background: var(--experience-ink); }
+#experience .experience-contact:focus-visible { outline: 2px solid var(--experience-ink); outline-offset: 4px; }
+@media (max-width: 1000px) {
+  #experience .experience-contact { position: relative; inset: auto; grid-area: 3 / 1 / 4 / -1; justify-self: center; margin-block-end: 1.25rem; }
+}
+</style>
 </head>
 <body>
 <!-- Общая шапка для всего сайта: бургер-меню и монограмма слева, кнопка «Связаться со мной» справа -->
@@ -273,6 +303,7 @@
       <div class="experience-metric"><dt>+20%</dt><dd><span class="experience-metric-label">конверсия в покупку</span><small>реальный результат кейса</small></dd></div>
       <div class="experience-metric"><dt>49+</dt><dd><span class="experience-metric-label">баллов за привлекательность</span><small>в конкурентном анализе</small></dd></div>
     </dl>
+    <a class="experience-contact" href="https://t.me/ivashchenkoluda" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.4 4.2 2.9 11.3c-1 .4-1 1.6.1 1.9l4.6 1.4 1.8 5.5c.3.8 1.2 1 1.8.4l2.6-2.5 4.7 3.5c.7.5 1.6.1 1.8-.7l3-14.1c.2-1-.8-1.9-1.9-1.5ZM9.6 14.3l8.6-7.6-6.9 8.9-.3 3-1.4-4.3Z"/></svg><span>Написать в&nbsp;Telegram</span></a>
   </section>
 
 <section class="works" id="works" aria-labelledby="works-title">
