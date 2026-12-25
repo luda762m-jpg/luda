@@ -390,7 +390,6 @@ body { min-height: 100svh; }
   }
   .case-composition .case-orbit__screen { max-width: calc(.36 * var(--case-viewport, 100svh)); }
 }
-.chat--still > li { opacity: 1 !important; transform: none !important; }
 
 .case-site-link {
   display: flex;
@@ -402,7 +401,8 @@ body { min-height: 100svh; }
   margin: clamp(1.25rem, 3svh, 2rem) auto 0;
   padding: .9rem clamp(1.75rem, 3.75vw, 4.5rem);
   border-radius: clamp(10px, .625vw, 12px);
-  background: #A9502C;
+  border: 1px solid #C3714E;
+  background: linear-gradient(#A9502C, #A9502C) left / 0 100% no-repeat;
   color: #F6EFE5;
   font: inherit;
   font-weight: 500;
@@ -411,12 +411,47 @@ body { min-height: 100svh; }
   line-height: 1;
   box-shadow: 0 14px 30px -14px rgba(86, 34, 14, .55);
   text-decoration: none;
-  transition: background-color .45s, transform .6s;
+  transition: background-size .35s ease, border-color .35s ease;
 }
-.case-site-link:hover { background-color: #1A2C30; transform: translateY(-2px); }
+.case-site-link:is(:hover, :focus-visible) { background-size: 100% 100%; border-color: #A9502C; }
 .case-site-link:focus-visible { outline: 2px solid #e8dcc8; outline-offset: 4px; }
 @media (min-width: 64rem) {
   main.portfolio .project .chat { flex: 1 1 auto; }
+}
+
+main.portfolio .project {
+  display: grid;
+  grid-template-rows: max-content repeat(4, minmax(2.4rem, 1fr) max-content);
+  row-gap: 0;
+  padding-block-start: 2.35rem;
+}
+main.portfolio .project .chat {
+  display: grid;
+  grid-row: 1 / span 7;
+  grid-template-rows: subgrid;
+  row-gap: inherit;
+  align-content: stretch;
+}
+main.portfolio .project .chat > li { position: relative; }
+main.portfolio .chat > :nth-child(2) { grid-row: 3; }
+main.portfolio .chat > :nth-child(3) { grid-row: 5; }
+main.portfolio .chat > :nth-child(4) { grid-row: 7; }
+main.portfolio .chat__avatar { position: absolute; bottom: calc(100% + .25rem); left: 0; margin: 0; }
+main.portfolio .chat .reply .chat__avatar { top: calc(100% + .25rem); bottom: auto; right: 0; left: auto; margin: 0; }
+main.portfolio .case-site-link { grid-row: 9; margin: 0 auto; }
+
+@keyframes chat-reading {
+  0%, 27%, 100% { box-shadow: 0 0 0 0 transparent; }
+  8%, 18% { box-shadow: 0 0 0 2px #e8dcc888, 0 4px 18px #e8dcc823; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chat > li .chat__text { animation: chat-reading 16s ease-in-out infinite; }
+  .chat > li:nth-child(2) .chat__text { animation-delay: 4s; }
+  .chat > li:nth-child(3) .chat__text { animation-delay: 8s; }
+  .chat > li:nth-child(4) .chat__text { animation-delay: 12s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .case-site-link { transition: none; }
 }
 </style>
 
@@ -510,56 +545,6 @@ body { min-height: 100svh; }
   }).observe(figure);
   reduced.addEventListener('change', syncMotion);
   document.addEventListener('visibilitychange', syncMotion);
-})();
-</script>
-<script>
-(() => {
-  const chat = document.querySelector('.chat');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const duration = 12800;
-  const animations = [];
-  let visible = false;
-
-  function add(element, frames) {
-    const animation = element.animate(frames, { duration, iterations: Infinity, fill: 'both' });
-    animation.pause();
-    animation.currentTime = 0;
-    animations.push(animation);
-  }
-
-  function sync() {
-    const active = visible && !document.hidden && !reduced.matches;
-    for (const animation of animations) {
-      if (reduced.matches) animation.effect.updateTiming({ fill: 'none' });
-      else animation.effect.updateTiming({ fill: 'both' });
-      if (active) animation.play();
-      else animation.pause();
-    }
-    chat.classList.toggle('chat--still', reduced.matches);
-  }
-
-  [...chat.children].forEach((message, index) => {
-    const at = [1350, 3250, 5250, 7250][index];
-    const hidden = { opacity: 0, transform: 'translateY(8px) scale(.96)' };
-    const shown = { opacity: 1, transform: 'translateY(0) scale(1)' };
-    message.style.transformOrigin = message.classList.contains('reply') ? 'right center' : 'left center';
-    add(message, [
-      { ...hidden, offset: 0 },
-      { ...hidden, offset: at / duration, easing: 'cubic-bezier(.16,.67,.28,1)' },
-      { ...shown, offset: (at + 800) / duration },
-      { ...shown, offset: 11900 / duration, easing: 'ease-in-out' },
-      { ...hidden, offset: 12650 / duration },
-      { ...hidden, offset: 1 }
-    ]);
-  });
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    sync();
-  }, { threshold: .12 });
-  observer.observe(chat);
-  reduced.addEventListener('change', sync);
-  document.addEventListener('visibilitychange', sync);
-  sync();
 })();
 </script>
 </body>
