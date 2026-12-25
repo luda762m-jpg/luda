@@ -562,8 +562,8 @@ main.portfolio .project { position: relative; }
   const cursor = project.querySelector('.chat-demo-cursor');
   const bubbles = [...chat.querySelectorAll('.chat__text')];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const duration = 14400;
-  const travel = .24;
+  const travel = 550;
+  const repeatPause = 7500;
   const ease = 'cubic-bezier(.42,0,.25,1)';
   let animations = [];
   let visible = false;
@@ -583,34 +583,57 @@ main.portfolio .project { position: relative; }
     animations = [];
     if (!reduced.matches && project.clientWidth) {
       const area = project.getBoundingClientRect();
-      const bounds = bubbles.map(bubble => bubble.getBoundingClientRect());
-      const point = (rect, progress) =>
-        'translate(' + (rect.left - area.left + rect.width * progress) + 'px,' +
-        (rect.bottom - area.top - 9) + 'px)';
+      let elapsed = 0;
+      const cursorFrames = [];
+      const position = (x, y) => 'translate(' + (x - area.left) + 'px,' + (y - area.top) + 'px)';
+      const timings = bubbles.map(bubble => {
+        const lines = [];
+        const walker = document.createTreeWalker(bubble, NodeFilter.SHOW_TEXT);
+        const range = document.createRange();
+        for (let node; (node = walker.nextNode());) {
+          for (const word of node.data.matchAll(/[^\s]+/g)) {
+            range.setStart(node, word.index);
+            range.setEnd(node, word.index + word[0].length);
+            const rect = range.getBoundingClientRect();
+            const previous = lines.at(-1);
+            if (previous && Math.abs(previous.y - rect.bottom) < 2) {
+              previous.right = rect.right;
+              previous.characters += word[0].length + 1;
+            } else {
+              lines.push({ left: rect.left, right: rect.right, y: rect.bottom, characters: word[0].length });
+            }
+          }
+        }
+        const start = elapsed + travel;
+        for (const line of lines) {
+          if (cursorFrames.length) cursorFrames.at(-1).easing = ease;
+          elapsed += travel;
+          cursorFrames.push({ transform: position(line.left, line.y - 2), opacity: 1, time: elapsed });
+          elapsed += Math.max(2200, line.characters * 85);
+          cursorFrames.push({ transform: position(line.right, line.y - 2), opacity: 1, time: elapsed });
+        }
+        return { start, end: elapsed };
+      });
+      const last = cursorFrames.at(-1);
+      const duration = elapsed + repeatPause;
+      cursorFrames.push({ ...last, opacity: 0, time: elapsed + 250 });
+      cursorFrames.push({ ...last, opacity: 0, time: duration });
+      cursorFrames.unshift({ ...cursorFrames[0], opacity: 0, time: 0 });
       const add = (element, frames) => {
         const animation = element.animate(frames, { duration, iterations: Infinity });
         animation.pause();
         animation.currentTime = time;
         animations.push(animation);
       };
-      const cursorFrames = bounds.flatMap((rect, index) => {
-        const previous = bounds[(index + bounds.length - 1) % bounds.length];
-        return [
-          { transform: point(previous, .8), offset: index / bounds.length, easing: ease },
-          { transform: point(rect, .17), offset: (index + travel) / bounds.length, easing: ease }
-        ];
-      });
-      cursorFrames.push({ transform: point(bounds.at(-1), .8), offset: 1 });
-      add(cursor, cursorFrames);
+      add(cursor, cursorFrames.map(({time, ...frame}) => ({...frame, offset: time / duration})));
       bubbles.forEach((bubble, index) => {
-        const start = index / bubbles.length;
-        const end = (index + 1) / bubbles.length;
+        const {start, end} = timings[index];
         add(bubble, [
           { transform: 'scale(1)', offset: 0 },
-          { transform: 'scale(1)', offset: start + .20 / bubbles.length, easing: ease },
-          { transform: 'scale(1.025)', offset: start + .38 / bubbles.length },
-          { transform: 'scale(1.025)', offset: end - .13 / bubbles.length, easing: ease },
-          { transform: 'scale(1)', offset: end },
+          { transform: 'scale(1)', offset: start / duration, easing: ease },
+          { transform: 'scale(1.04)', offset: (start + 400) / duration },
+          { transform: 'scale(1.04)', offset: end / duration, easing: ease },
+          { transform: 'scale(1)', offset: (end + 450) / duration },
           { transform: 'scale(1)', offset: 1 }
         ]);
       });
