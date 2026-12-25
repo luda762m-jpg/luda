@@ -488,8 +488,8 @@ document.documentElement.classList.replace('no-js', 'js');
   var sceneOf = function (s) { return s; };
   /* у каждой сцены своя пара цветов: фон блока и текст */
   var THEMES = [
-    { bg: '#A1998F', ink: '#182C31' },
-    { bg: '#C8BDAB', ink: '#182C31' },
+    { bg: '#A1998F', ink: '#463d33' },
+    { bg: '#C8BDAB', ink: '#6A5F51' },
     { bg: '#6F7B74', ink: '#F1ECE4' },
     { bg: '#1A2C30', ink: '#E8DCC8' }
   ];
@@ -938,7 +938,7 @@ document.documentElement.classList.replace('no-js', 'js');
         ink = style.color;
       } else if (active.id === 'next-site') {
         light = true;
-        ink = '#1A2B31'; // цвет заголовка во вложенном экране «Ваш сайт следующий»
+        ink = '#6A5F51'; // цвет заголовка во вложенном экране «Ваш сайт следующий»
       } else if (active.id === 'case') {
         light = active.getAttribute('data-page') === '1';
         selector = '.case__head .story__title';

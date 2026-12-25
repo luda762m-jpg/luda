@@ -22,7 +22,8 @@
     :root {
       --canvas: #cfc0b1;
       --screen-gutter: 80pt;
-      --ink: #1a2b31;
+      --ink: #6a5f51;
+      --backdrop-ink: #1a2b31;
       --accent: #a9502c;
       --button-ink: #fbf4e6;
     }
@@ -30,7 +31,7 @@
     *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
-      background: var(--ink);
+      background: var(--backdrop-ink);
       color: var(--ink);
       font-family: Inter, system-ui, sans-serif;
     }
@@ -40,7 +41,7 @@
       min-height: 100svh;
       grid-template-columns: minmax(0, 1fr);
       place-items: center;
-      background: color-mix(in srgb, var(--canvas) 90%, var(--ink));
+      background: color-mix(in srgb, var(--canvas) 90%, var(--backdrop-ink));
     }
 
     .composition {
@@ -56,7 +57,7 @@
       position: absolute;
       inset: 0;
       z-index: 19;
-      background: color-mix(in srgb, var(--ink) 10%, transparent);
+      background: color-mix(in srgb, var(--backdrop-ink) 10%, transparent);
       pointer-events: none;
     }
 
