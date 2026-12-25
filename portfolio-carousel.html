@@ -440,16 +440,21 @@ main.portfolio .chat__avatar { position: absolute; bottom: calc(100% + .25rem); 
 main.portfolio .chat .reply .chat__avatar { top: calc(100% + .25rem); bottom: auto; right: 0; left: auto; margin: 0; }
 main.portfolio .case-site-link { grid-row: 9; margin: 0 auto; }
 
-@keyframes chat-reading {
-  0%, 27%, 100% { box-shadow: 0 0 0 0 transparent; }
-  8%, 18% { box-shadow: 0 0 0 2px #e8dcc888, 0 4px 18px #e8dcc823; }
+
+main.portfolio .project { position: relative; }
+.chat-demo-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  width: 1.15rem;
+  height: 1.35rem;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 3px #0008);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .chat > li .chat__text { animation: chat-reading 16s ease-in-out infinite; }
-  .chat > li:nth-child(2) .chat__text { animation-delay: 4s; }
-  .chat > li:nth-child(3) .chat__text { animation-delay: 8s; }
-  .chat > li:nth-child(4) .chat__text { animation-delay: 12s; }
-}
+.chat-demo-cursor[hidden] { display: none; }
+.chat > li .chat__text { transform-origin: left center; }
+.chat > .reply .chat__text { transform-origin: right center; }
 @media (prefers-reduced-motion: reduce) {
   .case-site-link { transition: none; }
 }
@@ -467,6 +472,9 @@ main.portfolio .case-site-link { grid-row: 9; margin: 0 auto; }
       <li><img class="chat__avatar" alt="Лис" width="640" height="640" decoding="async" src="case-assets/asset-4.webp"><span class="chat__text">Работать с&nbsp;вами было легко и&nbsp;комфортно, а&nbsp;результат полностью оправдал ожидания. Осталась очень довольна&nbsp;сотрудничеством!</span></li>
       <li class="reply"><img class="chat__avatar" alt="Людмила" width="960" height="960" decoding="async" src="case-assets/asset-5.webp"><span class="chat__text">Я тоже получила удовольствие от&nbsp;работы. Рада, что&nbsp;всё получилось именно так, как&nbsp;вы&nbsp;хотели.</span></li>
     </ol>
+    <svg class="chat-demo-cursor" viewBox="0 0 20 24" aria-hidden="true" focusable="false" hidden>
+      <path d="M2 2l15.5 12.5-7.1.5-3.1 6z" fill="#f6efe5" stroke="#132528" stroke-width="1.5" stroke-linejoin="round"/>
+    </svg>
     <a class="case-site-link" href="https://enikonov565-cloud.github.io/lisa/" target="_blank" rel="noopener">Посмотреть сайт</a>
   </section>
   <figure class="case-composition" role="img" aria-label="Людмила с ноутбуком в окружении пяти экранов сайта Лиссы Миляевой">
@@ -545,6 +553,79 @@ main.portfolio .case-site-link { grid-row: 9; margin: 0 auto; }
   }).observe(figure);
   reduced.addEventListener('change', syncMotion);
   document.addEventListener('visibilitychange', syncMotion);
+})();
+</script>
+<script>
+(() => {
+  const project = document.querySelector('.project');
+  const chat = project.querySelector('.chat');
+  const cursor = project.querySelector('.chat-demo-cursor');
+  const bubbles = [...chat.querySelectorAll('.chat__text')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const duration = 14400;
+  const travel = .24;
+  const ease = 'cubic-bezier(.42,0,.25,1)';
+  let animations = [];
+  let visible = false;
+
+  function sync() {
+    const active = visible && !document.hidden && !reduced.matches;
+    cursor.toggleAttribute('hidden', !active);
+    for (const animation of animations) {
+      if (active) animation.play();
+      else animation.pause();
+    }
+  }
+
+  function build() {
+    const time = animations[0]?.currentTime ?? 0;
+    for (const animation of animations) animation.cancel();
+    animations = [];
+    if (!reduced.matches && project.clientWidth) {
+      const area = project.getBoundingClientRect();
+      const bounds = bubbles.map(bubble => bubble.getBoundingClientRect());
+      const point = (rect, progress) =>
+        'translate(' + (rect.left - area.left + rect.width * progress) + 'px,' +
+        (rect.bottom - area.top - 9) + 'px)';
+      const add = (element, frames) => {
+        const animation = element.animate(frames, { duration, iterations: Infinity });
+        animation.pause();
+        animation.currentTime = time;
+        animations.push(animation);
+      };
+      const cursorFrames = bounds.flatMap((rect, index) => {
+        const previous = bounds[(index + bounds.length - 1) % bounds.length];
+        return [
+          { transform: point(previous, .8), offset: index / bounds.length, easing: ease },
+          { transform: point(rect, .17), offset: (index + travel) / bounds.length, easing: ease }
+        ];
+      });
+      cursorFrames.push({ transform: point(bounds.at(-1), .8), offset: 1 });
+      add(cursor, cursorFrames);
+      bubbles.forEach((bubble, index) => {
+        const start = index / bubbles.length;
+        const end = (index + 1) / bubbles.length;
+        add(bubble, [
+          { transform: 'scale(1)', offset: 0 },
+          { transform: 'scale(1)', offset: start + .20 / bubbles.length, easing: ease },
+          { transform: 'scale(1.025)', offset: start + .38 / bubbles.length },
+          { transform: 'scale(1.025)', offset: end - .13 / bubbles.length, easing: ease },
+          { transform: 'scale(1)', offset: end },
+          { transform: 'scale(1)', offset: 1 }
+        ]);
+      });
+    }
+    sync();
+  }
+
+  new ResizeObserver(build).observe(project);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
+  }).observe(chat);
+  reduced.addEventListener('change', build);
+  document.addEventListener('visibilitychange', sync);
+  document.fonts.ready.then(build);
 })();
 </script>
 </body>
