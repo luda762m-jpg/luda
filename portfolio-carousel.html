@@ -415,30 +415,38 @@ body { min-height: 100svh; }
 }
 .case-site-link:is(:hover, :focus-visible) { background-size: 100% 100%; border-color: #A9502C; }
 .case-site-link:focus-visible { outline: 2px solid #e8dcc8; outline-offset: 4px; }
-@media (min-width: 64rem) {
-  main.portfolio .project .chat { flex: 1 1 auto; }
-}
-
 main.portfolio .project {
-  display: grid;
-  grid-template-rows: max-content repeat(4, minmax(2.4rem, 1fr) max-content);
-  row-gap: 0;
-  padding-block-start: 2.35rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-self: start;
+  gap: clamp(.85rem, 1.7svh, 1.5rem);
+  padding-block-start: 0;
+}
+.project__title {
+  margin: 0;
+  color: #E8DCC8;
+  font: 400 clamp(1.125rem, 6vw, 2.75rem)/1.072 "Inter Headings", Inter, system-ui, sans-serif;
+  letter-spacing: normal;
+  font-kerning: none;
+  -webkit-font-smoothing: antialiased;
+}
+.project__title .cap {
+  display: inline-block;
+  font-family: "Good Vibes Pro", "Great Vibes", cursive;
+  font-size: 1.5em;
+  line-height: .65;
+  margin-inline-end: .025em;
 }
 main.portfolio .project .chat {
-  display: grid;
-  grid-row: 1 / span 7;
-  grid-template-rows: subgrid;
-  row-gap: inherit;
-  align-content: stretch;
+  flex: 0 0 auto;
+  align-content: start;
+  gap: clamp(.5rem, 1.4svh, 1rem);
 }
-main.portfolio .project .chat > li { position: relative; }
-main.portfolio .chat > :nth-child(2) { grid-row: 3; }
-main.portfolio .chat > :nth-child(3) { grid-row: 5; }
-main.portfolio .chat > :nth-child(4) { grid-row: 7; }
-main.portfolio .chat__avatar { position: absolute; bottom: calc(100% + .25rem); left: 0; margin: 0; }
-main.portfolio .chat .reply .chat__avatar { top: calc(100% + .25rem); bottom: auto; right: 0; left: auto; margin: 0; }
-main.portfolio .case-site-link { grid-row: 9; margin: 0 auto; }
+main.portfolio .case-site-link { margin: 0 auto; }
+@media (min-width: 64rem) {
+  .project__title { font-size: clamp(1.875rem, 3.05vw, 4rem); }
+}
 
 
 main.portfolio .project { position: relative; }
@@ -472,7 +480,8 @@ main.portfolio .project { position: relative; }
 </head>
 <body>
 <main class="portfolio">
-  <section class="project" aria-label="Отзывы о сайте Лиссы Миляевой">
+  <section class="project" aria-labelledby="project-title">
+    <h2 class="project__title" id="project-title"><span class="cap">У</span>спешное сотрудничество</h2>
     <ol class="chat" aria-label="Переписка">
       <li><img class="chat__avatar" alt="Лис" width="640" height="640" decoding="async" src="case-assets/asset-4.webp"><span class="chat__text">Людмила, хочу сказать огромное спасибо! Вы помогли воплотить мои идеи в&nbsp;стильный и&nbsp;современный сайт. Учли все пожелания, предложили интересные решения и&nbsp;продумали каждую&nbsp;деталь.</span></li>
       <li class="reply"><img class="chat__avatar" alt="Людмила" width="960" height="960" decoding="async" src="case-assets/asset-5.webp"><span class="chat__text">Спасибо вам за&nbsp;добрые слова! Мне очень&nbsp;приятно.</span></li>
